@@ -1,6 +1,6 @@
 retrieval_date 2026-11-09
 provider LiveCharts UK public historical pages
-queue /Users/PankajKushwaha/Sova masters/MSc_Project_Sova/04_Clean_Data/Market_Data_Eligibility/provisional_london_market_data_queue.csv
+queue MSc_Project_Sova/04_Clean_Data/Market_Data_Eligibility/provisional_london_market_data_queue.csv
 delay_seconds 1.0
 max_pages 100
 target_pre_day0 200
@@ -396,3 +396,68 @@ CAND0035 cumulative rows=480 oldest=2020-01-15 pre_day0=198
 CAND0035 page 16 status 200 bytes 82941 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-480
 CAND0035 cumulative rows=510 oldest=2019-11-28 pre_day0=228
 CAND0035 rows 510 pre 228 150=YES 200=YES status REVIEW_REQUIRED
+CAND0036 page 0 status 200 bytes 82577 url https://www.livecharts.co.uk/share_prices/historic-data-LID
+CAND0036 cumulative rows=30 oldest=2021-01-05 pre_day0=0
+CAND0036 page 1 status 200 bytes 82793 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-30
+CAND0036 cumulative rows=60 oldest=2020-11-19 pre_day0=0
+CAND0036 page 2 status 200 bytes 82784 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-60
+CAND0036 cumulative rows=90 oldest=2020-10-07 pre_day0=17
+CAND0036 page 3 status 200 bytes 82717 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-90
+CAND0036 cumulative rows=120 oldest=2020-08-24 pre_day0=47
+CAND0036 page 4 status 200 bytes 82515 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-120
+CAND0036 cumulative rows=150 oldest=2020-07-13 pre_day0=77
+CAND0036 page 5 status 200 bytes 82520 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-150
+CAND0036 cumulative rows=180 oldest=2020-05-29 pre_day0=107
+CAND0036 page 6 status 200 bytes 82539 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-180
+CAND0036 cumulative rows=210 oldest=2020-04-15 pre_day0=137
+CAND0036 page 7 status 200 bytes 82540 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-210
+CAND0036 cumulative rows=240 oldest=2020-02-28 pre_day0=167
+CAND0036 page 8 status 200 bytes 82492 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-240
+CAND0036 cumulative rows=270 oldest=2020-01-16 pre_day0=197
+CAND0036 page 9 status 200 bytes 82472 url https://www.livecharts.co.uk/share_prices/historic-data-LID-start-270
+CAND0036 cumulative rows=300 oldest=2019-11-29 pre_day0=227
+CAND0036 rows 300 pre 227 150=YES 200=YES status REVIEW_REQUIRED
+CAND0037 page 0 status 200 bytes 82940 url https://www.livecharts.co.uk/share_prices/historic-data-UANC
+CAND0037 cumulative rows=30 oldest=2020-12-08 pre_day0=0
+CAND0037 page 1 status 200 bytes 82989 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-30
+CAND0037 cumulative rows=60 oldest=2020-10-27 pre_day0=8
+CAND0037 page 2 status 200 bytes 82968 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-60
+CAND0037 cumulative rows=90 oldest=2020-09-11 pre_day0=38
+CAND0037 page 3 status 200 bytes 82956 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-90
+CAND0037 cumulative rows=120 oldest=2020-07-30 pre_day0=68
+CAND0037 page 4 status 200 bytes 82775 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-120
+CAND0037 cumulative rows=150 oldest=2020-06-18 pre_day0=98
+CAND0037 page 5 status 200 bytes 82776 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-150
+CAND0037 cumulative rows=180 oldest=2020-05-04 pre_day0=128
+CAND0037 page 6 status 200 bytes 82749 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-180
+CAND0037 cumulative rows=210 oldest=2020-03-16 pre_day0=158
+CAND0037 page 7 status 200 bytes 82776 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-210
+CAND0037 cumulative rows=240 oldest=2020-01-31 pre_day0=188
+CAND0037 page 8 status 200 bytes 82767 url https://www.livecharts.co.uk/share_prices/historic-data-UANC-start-240
+CAND0037 cumulative rows=270 oldest=2019-12-16 pre_day0=218
+CAND0037 rows 270 pre 218 150=YES 200=YES status REVIEW_REQUIRED
+CAND0039 page 0 status 200 bytes 83106 url https://www.livecharts.co.uk/share_prices/historic-data-RSA
+CAND0039 cumulative rows=30 oldest=2021-04-19 pre_day0=0
+CAND0039 page 1 status 200 bytes 83144 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-30
+CAND0039 cumulative rows=60 oldest=2021-03-04 pre_day0=0
+CAND0039 page 2 status 200 bytes 83144 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-60
+CAND0039 cumulative rows=90 oldest=2021-01-21 pre_day0=0
+CAND0039 page 3 status 200 bytes 83137 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-90
+CAND0039 cumulative rows=120 oldest=2020-12-07 pre_day0=0
+CAND0039 page 4 status 200 bytes 82966 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-120
+CAND0039 cumulative rows=150 oldest=2020-10-23 pre_day0=8
+CAND0039 page 5 status 200 bytes 82956 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-150
+CAND0039 cumulative rows=180 oldest=2020-09-10 pre_day0=38
+CAND0039 page 6 status 200 bytes 82956 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-180
+CAND0039 cumulative rows=210 oldest=2020-07-29 pre_day0=68
+CAND0039 page 7 status 200 bytes 82958 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-210
+CAND0039 cumulative rows=240 oldest=2020-06-17 pre_day0=98
+CAND0039 page 8 status 200 bytes 82959 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-240
+CAND0039 cumulative rows=270 oldest=2020-05-01 pre_day0=128
+CAND0039 page 9 status 200 bytes 82958 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-270
+CAND0039 cumulative rows=300 oldest=2020-03-17 pre_day0=158
+CAND0039 page 10 status 200 bytes 82956 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-300
+CAND0039 cumulative rows=330 oldest=2020-02-03 pre_day0=188
+CAND0039 page 11 status 200 bytes 82952 url https://www.livecharts.co.uk/share_prices/historic-data-RSA-start-330
+CAND0039 cumulative rows=360 oldest=2019-12-17 pre_day0=218
+CAND0039 rows 360 pre 218 150=YES 200=YES status PASS
