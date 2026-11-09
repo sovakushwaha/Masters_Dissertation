@@ -1,6 +1,6 @@
 retrieval_date 2026-11-09
 provider LiveCharts UK public historical pages
-queue MSc_Project_Sova/04_Clean_Data/Market_Data_Eligibility/provisional_london_market_data_queue.csv
+queue /Users/PankajKushwaha/Sova masters/MSc_Project_Sova/04_Clean_Data/Market_Data_Eligibility/provisional_london_market_data_queue.csv
 delay_seconds 1.0
 max_pages 100
 target_pre_day0 200
@@ -336,3 +336,63 @@ CAND0031 cumulative rows=300 oldest=2019-12-30 pre_day0=192
 CAND0031 page 10 status 200 bytes 82974 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-300
 CAND0031 cumulative rows=330 oldest=2019-11-14 pre_day0=222
 CAND0031 rows 330 pre 222 150=YES 200=YES status PASS
+CAND0034 page 0 status 200 bytes 82962 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ
+CAND0034 cumulative rows=30 oldest=2021-03-25 pre_day0=0
+CAND0034 page 1 status 200 bytes 82993 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-30
+CAND0034 cumulative rows=60 oldest=2021-02-11 pre_day0=0
+CAND0034 page 2 status 200 bytes 83001 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-60
+CAND0034 cumulative rows=90 oldest=2020-12-30 pre_day0=0
+CAND0034 page 3 status 200 bytes 83006 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-90
+CAND0034 cumulative rows=120 oldest=2020-11-16 pre_day0=0
+CAND0034 page 4 status 200 bytes 82832 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-120
+CAND0034 cumulative rows=150 oldest=2020-10-02 pre_day0=17
+CAND0034 page 5 status 200 bytes 82811 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-150
+CAND0034 cumulative rows=180 oldest=2020-08-19 pre_day0=47
+CAND0034 page 6 status 200 bytes 82807 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-180
+CAND0034 cumulative rows=210 oldest=2020-07-08 pre_day0=77
+CAND0034 page 7 status 200 bytes 82839 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-210
+CAND0034 cumulative rows=240 oldest=2020-05-26 pre_day0=107
+CAND0034 page 8 status 200 bytes 82837 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-240
+CAND0034 cumulative rows=270 oldest=2020-04-08 pre_day0=137
+CAND0034 page 9 status 200 bytes 82851 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-270
+CAND0034 cumulative rows=300 oldest=2020-02-25 pre_day0=167
+CAND0034 page 10 status 200 bytes 82845 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-300
+CAND0034 cumulative rows=330 oldest=2020-01-13 pre_day0=197
+CAND0034 page 11 status 200 bytes 82819 url https://www.livecharts.co.uk/share_prices/historic-data-KAZ-start-330
+CAND0034 cumulative rows=360 oldest=2019-11-26 pre_day0=227
+CAND0034 rows 360 pre 227 150=YES 200=YES status PASS
+CAND0035 page 0 status 200 bytes 82937 url https://www.livecharts.co.uk/share_prices/historic-data-HZD
+CAND0035 cumulative rows=30 oldest=2021-11-05 pre_day0=0
+CAND0035 page 1 status 200 bytes 82982 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-30
+CAND0035 cumulative rows=60 oldest=2021-09-23 pre_day0=0
+CAND0035 page 2 status 200 bytes 82976 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-60
+CAND0035 cumulative rows=90 oldest=2021-08-11 pre_day0=0
+CAND0035 page 3 status 200 bytes 82960 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-90
+CAND0035 cumulative rows=120 oldest=2021-06-25 pre_day0=0
+CAND0035 page 4 status 200 bytes 82696 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-120
+CAND0035 cumulative rows=150 oldest=2021-05-13 pre_day0=0
+CAND0035 page 5 status 200 bytes 82696 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-150
+CAND0035 cumulative rows=180 oldest=2021-03-31 pre_day0=0
+CAND0035 page 6 status 200 bytes 82707 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-180
+CAND0035 cumulative rows=210 oldest=2021-02-17 pre_day0=0
+CAND0035 page 7 status 200 bytes 82695 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-210
+CAND0035 cumulative rows=240 oldest=2021-01-05 pre_day0=0
+CAND0035 page 8 status 200 bytes 82917 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-240
+CAND0035 cumulative rows=270 oldest=2020-11-18 pre_day0=0
+CAND0035 page 9 status 200 bytes 82891 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-270
+CAND0035 cumulative rows=300 oldest=2020-10-06 pre_day0=18
+CAND0035 page 10 status 200 bytes 82850 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-300
+CAND0035 cumulative rows=330 oldest=2020-08-21 pre_day0=48
+CAND0035 page 11 status 200 bytes 82949 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-330
+CAND0035 cumulative rows=360 oldest=2020-07-10 pre_day0=78
+CAND0035 page 12 status 200 bytes 82939 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-360
+CAND0035 cumulative rows=390 oldest=2020-05-28 pre_day0=108
+CAND0035 page 13 status 200 bytes 82939 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-390
+CAND0035 cumulative rows=420 oldest=2020-04-14 pre_day0=138
+CAND0035 page 14 status 200 bytes 82948 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-420
+CAND0035 cumulative rows=450 oldest=2020-02-27 pre_day0=168
+CAND0035 page 15 status 200 bytes 82950 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-450
+CAND0035 cumulative rows=480 oldest=2020-01-15 pre_day0=198
+CAND0035 page 16 status 200 bytes 82941 url https://www.livecharts.co.uk/share_prices/historic-data-HZD-start-480
+CAND0035 cumulative rows=510 oldest=2019-11-28 pre_day0=228
+CAND0035 rows 510 pre 228 150=YES 200=YES status REVIEW_REQUIRED
