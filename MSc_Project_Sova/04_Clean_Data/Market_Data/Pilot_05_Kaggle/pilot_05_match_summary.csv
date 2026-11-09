@@ -1,0 +1,13 @@
+candidate_id,offeree,project_tidm,dataset_symbol,dataset_company,match_status,earliest_date,latest_before_day0,pre_day0_sessions,ohlcv,qc_issue,pilot_status
+CAND0002,Castleton Technology plc,CTP,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0003,Georgia Healthcare Group plc,GHG,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0023,AA plc,AA.,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0136,Clipper Logistics Plc,CLG,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0150,Shaftesbury plc,SHB,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0225,Dechra Pharmaceuticals Plc,DPH,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0264,Tribal Group Plc,TRB,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0325,Hargreaves Lansdown plc,HL.,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0396,Induction Healthcare Group plc,INHC,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0403,Deliveroo plc,ROO,,,NOT_IN_FILE,,,0,NO,Project TIDM is not one of the five tickers in the file.,NOT_FOUND
+CAND0468,Schroders Plc,SDR,,,NOT_IN_FILE,,,0,NO,Day 0 is after the dataset end date. The project TIDM is also absent from the five stored tickers.,OUT_OF_DATASET_PERIOD
+CAND0471,Amedeo Air Four Plus Limited,AA4,,,NOT_IN_FILE,,,0,NO,Day 0 is after the dataset end date. The project TIDM is also absent from the five stored tickers.,OUT_OF_DATASET_PERIOD

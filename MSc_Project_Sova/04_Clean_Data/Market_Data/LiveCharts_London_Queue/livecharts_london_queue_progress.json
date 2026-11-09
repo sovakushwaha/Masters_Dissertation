@@ -1,0 +1,15 @@
+{
+  "updated_at": "2026-11-09T19:52:35",
+  "done": 19,
+  "total": 289,
+  "current": "CAND0031",
+  "counts": {
+    "completed": 28,
+    "at_least_150": 26,
+    "at_least_200": 26,
+    "pass": 14,
+    "review_required": 13,
+    "retrieval_failed": 1
+  },
+  "summary_path": "MSc_Project_Sova/04_Clean_Data/Market_Data/LiveCharts_London_Queue/livecharts_london_queue_qc_summary.csv"
+}

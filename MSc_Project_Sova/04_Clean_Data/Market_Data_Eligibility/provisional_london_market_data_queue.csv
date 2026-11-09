@@ -1,0 +1,290 @@
+candidate_id,offeree,isin,historical_ticker,verified_market,market_classification,offer_period_start,verified_day0,announcement_type,source_period
+CAND0001,Volga Gas plc,GB00B1VN4809,VGAS,"AIM, London Stock Exchange",LONDON_AIM,2020-04-07,2020-04-07,Strategic review including formal sale process,2020-21
+CAND0002,Castleton Technology plc,GB00BYV2WV72,CTP,"AIM, London Stock Exchange",LONDON_AIM,2020-04-15,2020-04-15,Recommended cash acquisition / Rule 2.7 firm offer,2020-21
+CAND0003,Georgia Healthcare Group plc,GB00BYSS4K11,GHG,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-04-15,2020-04-15,Possible all-share offer / Rule 2.4 announcement,2020-21
+CAND0004,Collagen Solutions plc,GB000B94T6Y14,COS,"AIM, London Stock Exchange",LONDON_AIM,2020-04-16,2020-04-16,Strategic review and formal sale process,2020-21
+CAND0009,Be Heard Group plc,GB00BT6SJV45,BHRD,"AIM, London Stock Exchange",LONDON_AIM,2020-06-09,2020-06-09,Possible cash offer / Rule 2.4 announcement,2020-21
+CAND0010,Columbus Energy Resources plc,GB00BDGJ2R22,CERP,"AIM, London Stock Exchange",LONDON_AIM,2020-06-11,2020-06-11,Recommended all-share merger / Rule 2.7 firm offer,2020-21
+CAND0013,Cello Health plc,GB00B0310763,CLL,"AIM, London Stock Exchange",LONDON_AIM,2020-07-01,2020-07-01,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0014,RockRose Energy plc,GB00BYNFCH09,RRE,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-07-06,2020-07-06,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0017,HWSI Realisation Fund Limited,GG00BYMYC345,HWSL,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-07-22,2020-07-22,Recommended cash acquisition / Rule 2.7 announcement,2020-21
+CAND0019,Hastings Group Holdings plc,GB00BYRJH519,HSTG,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-07-29,2020-07-29,Possible cash offer / Rule 2.4 announcement,2020-21
+CAND0020,HML Holdings Plc,GB00B16DFY89,HMLH,"AIM, London Stock Exchange",LONDON_AIM,2020-07-30,2020-07-30,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0021,SDL Plc,GB0009376368,SDL,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-08-27,2020-08-27,Recommended all-share combination / Rule 2.7 announcement,2020-21
+CAND0022,Highland Gold Mining Limited,GB0032360173,HGM,"AIM, London Stock Exchange",LONDON_AIM,2020-07-31,2020-07-31,Recommended pre-conditional mandatory cash offer / Rule 9 offer,2020-21
+CAND0023,AA plc,GB00BMSKPJ95,AA.,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-08-04,2020-08-04,Possible cash offers / Rule 2.4 announcement,2020-21
+CAND0024,Modern Water plc,GB00B1XF5X66,MWG,"AIM, London Stock Exchange",LONDON_AIM,2020-08-28,2020-08-28,Recommended all-equity offer,2020-21
+CAND0025,McCarthy & Stone Plc,GB00BYNVD082,MCS,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-10-23,2020-10-23,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0028,G4S plc,GB00B01FLG62,GFS,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-09-14,2020-09-14,Possible offer / Rule 2.4 announcement,2020-21
+CAND0030,William Hill Plc,GB0031698896,WMH,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-09-25,2020-09-25,Response to speculation / Rule 2.4 announcement,2020-21
+CAND0031,TalkTalk Telecom Group Plc,GB00B4YCDF59,TALK,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-10-08,2020-10-08,Possible cash offer / Rule 2.4 announcement,2020-21
+CAND0034,KAZ Minerals plc,GB00B0HZPV38,KAZ,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-10-28,2020-10-28,Recommended cash acquisition / Rule 2.7 announcement,2020-21
+CAND0035,Horizon Discovery Group plc,GB00BK8FL363,HZD,"AIM, London Stock Exchange",LONDON_AIM,2020-11-02,2020-11-02,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0036,Lidco Group plc,GB0030546849,LID,"AIM, London Stock Exchange",LONDON_AIM,2020-11-02,2020-11-02,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0037,Urban&Civic plc,GB00BKT04W07,UANC,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-11-06,2020-11-06,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0039,RSA Insurance Group Plc,GB00BKKMKR23,RSA,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-11-05,2020-11-05,Statement regarding proposal / Rule 2.4 announcement,2020-21
+CAND0041,Goco Group plc,GB00BZ02Q916,GOCO,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-11-25,2020-11-25,Recommended acquisition / Rule 2.7 announcement,2020-21
+CAND0042,Codemasters Group Holdings plc,GB00BFWZ2G72,CDM,"AIM, London Stock Exchange",LONDON_AIM,2020-11-06,2020-11-06,Possible offer / offer period commencement,2020-21
+CAND0043,Countrywide Plc,GB00BK5V9445,CWD,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-11-09,2020-11-09,Possible offer / offer period commencement,2020-21
+CAND0046,IMImobile plc,GB00BLBP4Y22,IMO,"AIM, London Stock Exchange",LONDON_AIM,2020-12-07,2020-12-07,Rule 2.7 firm offer,2020-21
+CAND0047,Nucleus Financial Group plc,GB00BG226J60,NUC,"AIM, London Stock Exchange",LONDON_AIM,2020-12-02,2020-12-02,Possible offers / offer period commencement,2020-21
+CAND0048,Hunters Property plc,GB00BYMW5L71,HUNT,"AIM, London Stock Exchange",LONDON_AIM,2020-12-04,2020-12-04,Possible offer / offer period commencement,2020-21
+CAND0049,Calisen plc,GB00BKX9C181,CLSN,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-12-11,2020-12-11,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0051,AFH Financial Group plc,GB00B4W5WQ08,AFHP,"AIM, London Stock Exchange",LONDON_AIM,2021-01-25,2021-01-25,Rule 2.7 firm offer,2020-21
+CAND0052,Signature Aviation plc,GB00BKDM7X41,SIG,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2020-12-17,2020-12-17,Possible offer / offer period commencement,2020-21
+CAND0053,United Carpets Group plc,GB00B05J4D26,UCG,"AIM, London Stock Exchange",LONDON_AIM,2020-12-18,2020-12-18,Tender offer treated as a Code offer / exceptional offer-period commencement,2020-21
+CAND0055,Scapa Group Plc,GB0007281198,SCPA,"AIM, London Stock Exchange",LONDON_AIM,2021-01-27,2021-01-27,Recommended cash offer / Rule 2.7 announcement,2020-21
+CAND0057,RDI REIT plc,IM00BH3JLY32,RDI,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-02-26,2021-02-26,Rule 2.7 firm offer,2020-21
+CAND0060,Aggreko Plc,GB00BK1PTB77,AGK,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-02-05,2021-02-05,Possible offer / offer period commencement,2020-21
+CAND0061,French Connection Group plc,GB0033764746,FCCN,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-02-05,2021-02-05,Possible offers / offer period commencement,2020-21
+CAND0063,Arrow Global Group plc,GB00BDGTXM47,ARW,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-02-08,2021-02-08,Possible offer / offer period commencement,2020-21
+CAND0067,Trans-Siberian Gold plc,GB0033756866,TSG,"AIM, London Stock Exchange",LONDON_AIM,2021-03-18,2021-03-18,Rule 2.7 firm offer,2020-21
+CAND0069,Telit Communications Plc,GB00B06GM726,TCM,"AIM, London Stock Exchange",LONDON_AIM,2021-03-18,2021-03-18,Possible offer / offer period commencement,2020-21
+CAND0071,Cambria Automobiles Plc,GB000B4R32X65,CAMB,"AIM, London Stock Exchange",LONDON_AIM,2021-03-22,2021-03-22,Possible offer,2020-21
+CAND0073,Gamesys Group plc,GB00BZ14BX56,GYS,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-03-24,2021-03-24,Possible offer,2020-21
+CAND0074,Wey Education plc,GB00B54NKM12,WEY,"AIM, London Stock Exchange",LONDON_AIM,2021-04-01,2021-04-01,Rule 2.7 firm offer,2021-22
+CAND0077,Globalworth Real Estate Investments Limited,GG00B979FD04,GWI,"AIM, London Stock Exchange",LONDON_AIM,2021-04-14,2021-04-14,Rule 2.7 firm offer,2021-22
+CAND0078,Equiniti Group plc,GB00BYWWHR75,EQN,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-04-19,2021-04-19,Possible offer,2021-22
+CAND0079,Proactis Holdings plc,GB00B13GSS58,PHD,"AIM, London Stock Exchange",LONDON_AIM,2021-04-30,2021-04-30,Rule 2.7 firm offer,2021-22
+CAND0080,Bacanora Lithium plc,GB00BD20C246,BCN,"AIM, London Stock Exchange",LONDON_AIM,2021-05-06,2021-05-06,Possible offer,2021-22
+CAND0081,John Laing Group plc,GB00BVC3CB83,JLG,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-05-06,2021-05-06,Possible offer,2021-22
+CAND0082,St Modwen Properties Plc,GB0007291015,SMP,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-05-07,2021-05-07,Possible offer,2021-22
+CAND0083,Sanne Group plc,JE00BVRZ8S85,SNN,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-05-14,2021-05-14,Rule 2.4 possible offer,2021-22
+CAND0084,Immunodiagnostic Systems Holdings Plc,GB00B01YZ052,IDH,"AIM, London Stock Exchange",LONDON_AIM,2021-05-17,2021-05-17,Rule 2.7 firm offer,2021-22
+CAND0085,Vectura Group plc,GB00BKM2MW97,VEC,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-05-26,2021-05-26,Rule 2.7 firm offer,2021-22
+CAND0086,Spire Healthcare Group plc,GB00BNLPYF73,SPI,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-05-26,2021-05-26,Rule 2.7 firm offer,2021-22
+CAND0087,Augean Plc,GB00B02H2F76,AUG,"AIM, London Stock Exchange",LONDON_AIM,2021-05-27,2021-05-27,Possible offer,2021-22
+CAND0089,Sigma Capital Group plc,GB0004225073,SGM,"AIM, London Stock Exchange",LONDON_AIM,2021-06-11,2021-06-11,Rule 2.7 firm offer,2021-22
+CAND0090,WM Morrison Supermarkets plc,GB0006043169,MRW,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-06-19,2021-06-21,Rule 2.4 possible offer,2021-22
+CAND0092,Ultra Electronics Holdings Plc,GB0009123323,ULE,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-06-25,2021-06-25,Possible offer,2021-22
+CAND0094,GCP Student Living plc,GB00B8460Z43,DIGS,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-07-02,2021-07-05,Possible offer,2021-22
+CAND0095,Good Energy Group Plc,GB0033600353,GOOD,"AIM, London Stock Exchange",LONDON_AIM,2021-07-12,2021-07-12,Possible offer,2021-22
+CAND0096,Daily Mail And General Trust Plc,GB00BJQZC279,DMGT,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-07-12,2021-07-12,Possible offer,2021-22
+CAND0097,Avast plc,GB00BDD85M81,AVST,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-07-14,2021-07-15,Possible offer,2021-22
+CAND0098,Sumo Group plc,GB00BD3HV384,SUMO,"AIM, London Stock Exchange",LONDON_AIM,2021-07-19,2021-07-19,Rule 2.7 firm offer,2021-22
+CAND0102,Charles Stanley Group Plc,GB0006556046,CAY,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-07-29,2021-07-29,Rule 2.7 firm offer,2021-22
+CAND0103,Meggitt Plc,GB0005758098,MGGT,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-08-02,2021-08-02,Rule 2.7 firm offer,2021-22
+CAND0104,Drum Income Plus REIT plc,GB00BW4NWS02,DRIP,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-08-04,2021-08-04,Possible offer,2021-22
+CAND0106,Stock Spirits Group plc,GB00BF5SDZ96,STCK,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-08-12,2021-08-12,Rule 2.7 firm offer,2021-22
+CAND0107,Blue Prism Group plc,GB00BYQ0HV16,PRSM,"AIM, London Stock Exchange",LONDON_AIM,2021-08-31,2021-08-31,Possible offer,2021-22
+CAND0109,Stagecoach Group Plc,GB00B6YTLS95,SGC,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-09-21,2021-09-21,Possible offer,2021-22
+CAND0112,Playtech plc,IM00B7S9G985,PTEC,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-10-17,2021-10-18,Rule 2.7 firm offer,2021-22
+CAND0113,Arena Events Group plc,GB00BF0HYJ24,ARE,"AIM, London Stock Exchange",LONDON_AIM,2021-10-20,2021-10-20,Rule 2.7 firm offer,2021-22
+CAND0114,Arden Partners Plc,GB00B15CTY44,ARDN,"AIM, London Stock Exchange",LONDON_AIM,2021-10-26,2021-10-26,Rule 2.7 firm offer,2021-22
+CAND0115,U and I Group plc,GB0002668464,UAI,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-11-01,2021-11-01,Rule 2.7 firm offer,2021-22
+CAND0119,Universe Group Plc,GB0009483594,UNG,"AIM, London Stock Exchange",LONDON_AIM,2021-11-23,2021-11-23,Rule 2.7 firm offer,2021-22
+CAND0120,River and Mercantile Group plc,GB00BLZH7X42,RIV,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-11-23,2021-11-23,Possible offer,2021-22
+CAND0121,Vivo Energy plc,GB00BDGT2M75,VVO,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2021-11-25,2021-11-25,Rule 2.7 firm offer,2021-22
+CAND0122,Marshall Motor Holdings plc,GB00BVYB2Q58,MMH,"AIM, London Stock Exchange",LONDON_AIM,2021-11-26,2021-11-26,Possible offer,2021-22
+CAND0123,Clinigen Group plc,GB00B89J2419,CLIN,"AIM, London Stock Exchange",LONDON_AIM,2021-12-02,2021-12-02,Possible offer,2021-22
+CAND0124,Cloudcall Group plc,GB00B4XS5145,CALL,"AIM, London Stock Exchange",LONDON_AIM,2021-12-09,2021-12-09,Rule 2.7 firm offer,2021-22
+CAND0126,Tungsten Corporation Plc,GB00B7Z0Q502,TUNG,"AIM, London Stock Exchange",LONDON_AIM,2021-12-14,2021-12-14,Possible offer,2021-22
+CAND0128,M&C Saatchi Plc,GB00B01F7T14,SAA,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-01-06,2022-01-06,Possible offer,2021-22
+CAND0130,CIP Merchant Capital Limited,GG00BF8NW879,CIP,"AIM, London Stock Exchange",LONDON_AIM,2022-01-14,2022-01-14,Rule 2.7 firm offer,2021-22
+CAND0131,Photo-Me International Plc,GB0008481250,PHTM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-01-21,2022-01-21,Rule 2.7 firm offer,2021-22
+CAND0132,Air Partner plc,GB00BD736828,AIR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-01-27,2022-01-27,Rule 2.7 firm offer,2021-22
+CAND0134,John Menzies Plc,GB0005790059,MNZS,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2022-02-09,2022-02-09,Possible offer,2021-22
+CAND0135,Filta Group Holdings plc,GB00BDB7J920,FLTA,"AIM, London Stock Exchange",LONDON_AIM,2022-02-16,2022-02-16,Rule 2.7 firm offer,2021-22
+CAND0136,Clipper Logistics Plc,GB00BMMV6B79,CLG,"AIM, London Stock Exchange",LONDON_AIM,2022-02-20,2022-02-21,Possible offer,2021-22
+CAND0138,McKay Securities Plc,GB0005522007,MCKS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-03-02,2022-03-02,Rule 2.7 firm offer,2021-22
+CAND0139,CareTech Holdings Plc,GB00B0KWHQ09,CTH,"AIM, London Stock Exchange",LONDON_AIM,2022-03-07,2022-03-07,Possible offer,2021-22
+CAND0142,Ted Baker Plc,GB0001048619,TED,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-03-18,2022-03-18,Rule 2.4 possible offer,2021-22
+CAND0143,Homeserve Plc,GB00BYYTFB60,HSV,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-03-24,2022-03-24,Possible offer,2021-22
+CAND0144,InnovaDerma plc,GB00BT9PTW34,IDP,"Main Market, standard listing segment of the Official List; also Euronext Paris",LONDON_MAIN_MARKET,2022-03-31,2022-03-31,Rule 2.7 firm offer,2021-22
+CAND0145,Brewin Dolphin Holdings Plc,GB0001765816,BRW,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2022-03-31,2022-03-31,Rule 2.7 firm offer,2021-22
+CAND0146,Impellam Group Plc,GB00B8HWGJ55,IPEL,"AIM, London Stock Exchange",LONDON_AIM,2022-04-12,2022-04-12,Rule 2.4 possible offer,2022-23
+CAND0147,Ideagen plc,GB00B0CM0C50,IDEA,"AIM, London Stock Exchange",LONDON_AIM,2022-04-14,2022-04-19,Possible offer,2022-23
+CAND0150,Shaftesbury plc,GB0007990962,SHB,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-05-07,2022-05-09,Possible offer,2022-23
+CAND0151,Secure Income REIT plc,GB00BLMQ9L68,SIR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-05-11,2022-05-11,Rule 2.7 firm offer,2022-23
+CAND0152,ContourGlobal plc,GB00BF448H58,GLO,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2022-05-17,2022-05-17,Rule 2.7 firm offer,2022-23
+CAND0154,SDX Energy plc,GB00BJ5JNL69,SDX,"AIM, London Stock Exchange",LONDON_AIM,2022-05-25,2022-05-25,Rule 2.7 firm offer,2022-23
+CAND0156,Countryside Partnerships plc,GB00BYPHNG03,CSP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-05-30,2022-05-30,Rule 2.4 possible offer,2022-23
+CAND0158,Capricorn Energy plc,GB00BN0SMB92,CNE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-06-01,2022-06-01,Rule 2.7 firm offer,2022-23
+CAND0159,Pires Investments plc,GB00BD07SH45,PIRI,"AIM, London Stock Exchange",LONDON_AIM,2022-06-01,2022-06-01,Rule 2.7 firm offer,2022-23
+CAND0161,Biffa Plc,GB00BD8DR117,BIFF,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-06-07,2022-06-07,Rule 2.4 possible offer,2022-23
+CAND0163,Mediclinic International plc,GB00B8HX8Z88,MDC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-06-09,2022-06-09,Possible offer,2022-23
+CAND0165,Go-Ahead Group Plc,GB0003753778,GOG,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2022-06-13,2022-06-13,Rule 2.7 firm offer,2022-23
+CAND0166,Altus Strategies plc,GB00BJ9TYB96,ALS,"AIM, London Stock Exchange",LONDON_AIM,2022-06-14,2022-06-14,Rule 2.7 firm offer,2022-23
+CAND0168,EMIS Group plc,GB00B61D1Y04,EMIS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-06-17,2022-06-17,Rule 2.7 firm offer,2022-23
+CAND0169,Euromoney Institutional Investor Plc,GB0006886666,ERM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-06-20,2022-06-20,Possible offer,2022-23
+CAND0171,Lamprell Plc,GB00B1CL5249,LAM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-06-24,2022-06-24,Possible offer,2022-23
+CAND0174,RPS Group Plc,GB0007594764,RPS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-08-08,2022-08-09,Rule 2.7 firm offer,2022-23
+CAND0176,Mysale Group plc,JE00BMH4MR96,MYSL,"AIM, London Stock Exchange",LONDON_AIM,2022-08-17,2022-08-17,Rule 2.7 firm offer,2022-23
+CAND0177,Aveva Group plc,GB00BBG9VN75,AVV,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-08-24,2022-08-24,Possible offer,2022-23
+CAND0178,Micro Focus International Plc,GB00BJ1F4N75,MCRO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-08-25,2022-08-26,Rule 2.7 firm offer,2022-23
+CAND0179,Diurnal Group plc,GB00BDB6Q760,DNL,"AIM, London Stock Exchange",LONDON_AIM,2022-08-30,2022-08-30,Rule 2.7 firm offer,2022-23
+CAND0183,ATTRAQT Group plc,GB00BMJJFZ18,ATQT,"AIM, London Stock Exchange",LONDON_AIM,2022-09-29,2022-09-29,Rule 2.7 firm offer,2022-23
+CAND0191,TP Group plc,GB0030591514,TPG,"AIM, London Stock Exchange",LONDON_AIM,2022-10-31,2022-10-31,Rule 2.7 firm offer,2022-23
+CAND0192,Hurricane Energy Plc,GB00B580MF54,HUR,"AIM, London Stock Exchange",LONDON_AIM,2022-11-02,2022-11-02,Formal sale process,2022-23
+CAND0194,Appreciate Group plc,GB0006710643,APP,"AIM, London Stock Exchange",LONDON_AIM,2022-11-07,2022-11-07,Rule 2.7 firm offer,2022-23
+CAND0197,Devro Plc,GB0002670437,DVO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-11-25,2022-11-25,Rule 2.7 firm offer,2022-23
+CAND0198,Curtis Banks Group plc,GB00BW0D4R71,CBP,"AIM, London Stock Exchange",LONDON_AIM,2022-11-25,2022-11-25,Possible offer,2022-23
+CAND0199,Wentworth Resources plc,JE00BGT34J81,WEN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-12-05,2022-12-05,Rule 2.7 firm offer,2022-23
+CAND0200,Crestchic plc,GB00B0SPFW38,LOAD,"AIM, London Stock Exchange",LONDON_AIM,2022-12-08,2022-12-09,Rule 2.7 firm offer,2022-23
+CAND0202,K3 Capital Group plc,GB00BF1HPD20,K3C,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-12-08,2022-12-08,Possible offer,2022-23
+CAND0203,Xpediator plc,GB00BF6P5V92,XPD,"AIM, London Stock Exchange",LONDON_AIM,2022-12-20,2022-12-20,Possible offer,2022-23
+CAND0204,Dignity plc,GB00BRB37M78,DTY,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-01-04,2023-01-04,Rule 2.4 possible offer,2022-23
+CAND0206,Seraphine Group plc,GB00BNXGTY25,BUMP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-01-20,2023-01-20,Rule 2.7 firm offer,2022-23
+CAND0207,Adept Technology Group plc,GB00B0WY3Y47,ADT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-02-08,2023-02-08,Rule 2.7 firm offer,2022-23
+CAND0208,7digital Group plc,GB00BMH46555,7DIG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-02-08,2023-02-08,Rule 2.7 firm offer,2022-23
+CAND0209,Kape Technologies plc,IM00BQ8NYV14,KAPE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-02-13,2023-02-13,Rule 2.7 firm offer,2022-23
+CAND0212,Hyve Group plc,GB00BKP36R26,HYVE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-02-21,2023-02-21,Possible offer,2022-23
+CAND0214,Redx Pharma plc,GB00BSNB6S51,REDX,"AIM, London Stock Exchange",LONDON_AIM,2023-02-23,2023-02-23,Rule 2.7 firm offer,2022-23
+CAND0217,Cenkos Securities Plc,GB00B1FLHR07,CNKS,"AIM, London Stock Exchange",LONDON_AIM,2023-03-23,2023-03-23,Rule 2.7 firm offer,2022-23
+CAND0219,ECSC Group plc,GB00BYMJ4J99,ECSC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-03-31,2023-03-31,Rule 2.7 firm offer,2022-23
+CAND0220,Industrials REIT Limited,GG00BFWMR296,MLI,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-04-03,2023-04-03,Possible offer,2023-24
+CAND0221,"Fulham Shore plc, The",GB00B9F8VG44,FUL,"AIM, London Stock Exchange",LONDON_AIM,2023-04-05,2023-04-05,Rule 2.7 firm offer,2023-24
+CAND0222,Allergy Therapeutics Plc,GB00B02LCQ05,AGY,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-04-06,2023-04-06,Possible offer,2023-24
+CAND0224,Network International Holdings plc,GB00BH3VJ782,NETW,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-04-13,2023-04-13,Rule 2.4 possible offer,2023-24
+CAND0225,Dechra Pharmaceuticals Plc,GB0009633180,DPH,"Main Market, premium segment of the Official List",LONDON_MAIN_MARKET,2023-04-13,2023-04-14,Possible offer,2023-24
+CAND0228,Sureserve Group plc,GB00BSKS1M86,SUR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-04-21,2023-04-21,Rule 2.7 firm offer,2023-24
+CAND0229,Medica Group plc,GB00BYV24996,MGP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-04-24,2023-04-24,Rule 2.7 firm offer,2023-24
+CAND0230,Smoove plc,GB00BNG8T458,SMV,"AIM, London Stock Exchange",LONDON_AIM,2023-04-24,2023-04-24,Possible offer,2023-24
+CAND0231,Numis Corporation Plc,GB00B05M6465,NUM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-04-28,2023-04-28,Rule 2.7 firm offer,2023-24
+CAND0232,Shield Therapeutics plc,GB00BYV81293,STX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-05-04,2023-05-04,Rule 2.7 firm offer,2023-24
+CAND0233,Civitas Social Housing plc,GB00BD8HBD32,CSH,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-05-09,2023-05-09,Rule 2.7 firm offer,2023-24
+CAND0234,Egdon Resources Plc,GB00B28YML29,EDR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-05-17,2023-05-17,Rule 2.7 firm offer,2023-24
+CAND0236,CT Property Trust Limited,GB00B012T521,CTPT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-05-24,2023-05-24,Rule 2.7 firm offer,2023-24
+CAND0239,FireAngel Safety Technology Group plc,GB0030508757,FA.,"AIM, London Stock Exchange",LONDON_AIM,2023-06-06,2023-06-06,Strategic review including a possible sale,2023-24
+CAND0241,Best of the Best Plc,GB00B16S3505,BOTB,"AIM, London Stock Exchange",LONDON_AIM,2023-06-20,2023-06-20,Rule 2.7 firm offer,2023-24
+CAND0242,Lookers Plc,GB00B17MMZ46,LOOK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-06-20,2023-06-20,Rule 2.7 firm offer,2023-24
+CAND0243,Yourgene Health plc,GB00BN31ZD89,YGEN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-07-03,2023-07-03,Rule 2.7 firm offer,2023-24
+CAND0244,DWF Group plc,GB00BJMD6M39,DWF,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-07-10,2023-07-10,Possible offer,2023-24
+CAND0245,STM Group Plc,IM00B1S9KY98,STM,"AIM, London Stock Exchange",LONDON_AIM,2023-07-11,2023-07-11,Possible offer,2023-24
+CAND0246,Gresham House plc,GB0003887287,GHE,"AIM, London Stock Exchange",LONDON_AIM,2023-07-17,2023-07-17,Rule 2.7 firm offer,2023-24
+CAND0248,Blancco Technology Group plc,GB00B06GNN57,BLTG,"AIM, London Stock Exchange",LONDON_AIM,2023-08-02,2023-08-02,Rule 2.7 firm offer,2023-24
+CAND0250,Osirium Technologies plc,GB00BZ58DH10,OSI,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-08-30,2023-08-30,Rule 2.7 firm offer,2023-24
+CAND0251,Instem plc,GB00B3TQCK30,INS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-08-30,2023-08-30,Rule 2.7 firm offer,2023-24
+CAND0252,Ergomed plc,GB00BN7ZCY67,ERGO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-09-04,2023-09-04,Rule 2.7 firm offer,2023-24
+CAND0254,Round Hill Music Royalty Fund Limited,GG00BMXNVC81,RHM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-09-08,2023-09-08,Rule 2.7 firm offer,2023-24
+CAND0255,DX (Group) plc,GB00BJTCG679,DX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-09-11,2023-09-11,Possible offer,2023-24
+CAND0257,Rotala Plc,GB00B1Z2MP60,ROL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-09-19,2023-09-19,Possible offer,2023-24
+CAND0258,Finsbury Food Group Plc,GB0009186429,FIF,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-09-20,2023-09-20,Rule 2.7 firm offer,2023-24
+CAND0263,TMT Acquisition plc,GB00BN7DKC44,TMTA,"AIM, London Stock Exchange",LONDON_AIM,2023-10-03,2023-10-03,Possible offer,2023-24
+CAND0264,Tribal Group Plc,GB0030181522,TRB,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-10-05,2023-10-06,Rule 2.7 firm offer,2023-24
+CAND0265,"Restaurant Group plc, The",GB00B0YG1K06,RTN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-10-12,2023-10-12,Rule 2.7 firm offer,2023-24
+CAND0266,Kin and Carta plc,GB0007689002,KCT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-10-18,2023-10-18,Rule 2.7 firm offer,2023-24
+CAND0267,OnTheMarket plc,GB00BFN3K335,OTMP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-10-19,2023-10-19,Rule 2.7 firm offer,2023-24
+CAND0269,ScS Group plc,GB00BRF0TJ56,SCS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-10-24,2023-10-24,Rule 2.7 firm offer,2023-24
+CAND0270,Sopheon Plc,GB00BSZM1369,SPE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-10-31,2023-10-31,Possible offer,2023-24
+CAND0271,Equals Group plc,GB00BLS0XX25,EQLS,"AIM, London Stock Exchange",LONDON_AIM,2023-11-01,2023-11-01,Rule 2.4 strategic review,2023-24
+CAND0273,The City Pub Group plc,GB00BYWRS683,CPC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-11-16,2023-11-16,Rule 2.7 firm offer,2023-24
+CAND0274,Hotel Chocolat Group plc,GB00BYZC3B04,HOTC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-11-16,2023-11-16,Rule 2.7 firm offer,2023-24
+CAND0275,Velocys Plc,GB00B11SZ269,VLS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-11-20,2023-11-20,Possible offer,2023-24
+CAND0276,MusicMagpie plc,GB00BKY4XG48,MMAG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-11-20,2023-11-20,Rule 2.4 possible offer,2023-24
+CAND0279,Forward Partners Group plc,GB00BKPGBB09,FWD,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-11-27,2023-11-27,Rule 2.7 firm offer,2023-24
+CAND0280,Holders Technology plc,GB0004312350,HDT,"AIM, London Stock Exchange",LONDON_AIM,2023-11-29,2023-11-29,Capital reduction and tender offer,2023-24
+CAND0281,Ten Entertainment Group plc,GB00BF020D33,TEG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-12-06,2023-12-06,Rule 2.7 firm offer,2023-24
+CAND0282,Smart Metering Systems plc,GB00B4X1RC86,SMS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-12-07,2023-12-07,Rule 2.7 firm offer,2023-24
+CAND0283,SmartSpace Software plc,GB00BYWN0F98,SMRT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-12-12,2023-12-12,Possible offer,2023-24
+CAND0285,LXi REIT plc,GB00BYQ46T41,LXI,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-12-18,2023-12-18,Possible offer,2023-24
+CAND0286,Shanta Gold Limited,GB00B0CGR828,SHG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-12-20,2023-12-20,Rule 2.7 firm offer,2023-24
+CAND0287,Belvoir Group plc,GB00B4QY1P51,BLV,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-01-10,2024-01-10,Rule 2.7 firm offer,2023-24
+CAND0288,Wincanton Plc,GB0030329360,WIN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-01-19,2024-01-19,Rule 2.7 firm offer,2023-24
+CAND0289,abrdn Property Income Trust Limited,GB0033875286,API,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-01-19,2024-01-19,Rule 2.7 firm offer,2023-24
+CAND0293,Redrow Plc,GB00BG11K365,RDW,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-02-07,2024-02-07,Rule 2.7 firm offer,2023-24
+CAND0294,Smith (DS) plc,GB0008220112,SMDS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-02-08,2024-02-08,Possible offer,2023-24
+CAND0295,UK Commercial Property REIT Limited,GB00B19Z2J52,UKCM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-02-09,2024-02-12,Possible offer,2023-24
+CAND0301,Spirent Communications Plc,GB0004726096,SPT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-03-05,2024-03-05,Rule 2.7 firm offer,2023-24
+CAND0302,Virgin Money UK plc,GB00BD6GN030,VMUK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-03-07,2024-03-07,Possible offer,2023-24
+CAND0303,Mattioli Woods Plc,GB00B0MT3Y97,MTW,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-03-08,2024-03-08,Rule 2.7 firm offer,2023-24
+CAND0304,Gama Aviation plc,GB00B3ZP1526,GMAA,"AIM, London Stock Exchange",LONDON_AIM,2024-03-12,2024-03-13,Capital reduction and tender offer,2023-24
+CAND0305,Accrol Group Holdings plc,GB00BZ6VT592,ACRL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-03-22,2024-03-22,Rule 2.7 firm offer,2023-24
+CAND0308,Gresham Technologies plc,GB0008808825,GHT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-09,2024-04-09,Rule 2.7 firm offer,2024-25
+CAND0310,Lok'n Store Group Plc,GB0007276115,LOK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-11,2024-04-11,Rule 2.7 firm offer,2024-25
+CAND0311,Balanced Commercial Property Trust Ltd,GG00B4ZPCJ00,BCPT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-15,2024-04-15,Formal sale process,2024-25
+CAND0312,TClarke plc,GB0002015021,CTO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-16,2024-04-16,Rule 2.7 firm offer,2024-25
+CAND0313,International Distribution Services plc,GB00BDVZYZ77,IDS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-17,2024-04-17,Possible offer,2024-25
+CAND0314,Hipgnosis Songs Fund Limited,GG00BFYT9H72,SONG,"Main Market, premium segment of the Official List",LONDON_MAIN_MARKET,2024-04-18,2024-04-18,Rule 2.7 firm offer,2024-25
+CAND0315,Tyman Plc,GB00B29H4253,TYMN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-22,2024-04-22,Rule 2.7 firm offer,2024-25
+CAND0317,Darktrace plc,GB00BNYK8G86,DARK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-04-26,2024-04-26,Rule 2.7 firm offer,2024-25
+CAND0319,Trinity Exploration and Production plc,GB00BN7CJ686,TRIN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-01,2024-05-01,Rule 2.7 firm offer,2024-25
+CAND0320,Alpha Financial Markets Consulting plc,GB00BF16C058,AFM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-01,2024-05-01,Possible offer,2024-25
+CAND0323,IQGeo Group plc,GB00B3NCXX73,IQG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-14,2024-05-14,Rule 2.7 firm offer,2024-25
+CAND0324,Keywords Studios plc,GB00BBQ38507,KWS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-18,2024-05-20,Possible offer,2024-25
+CAND0325,Hargreaves Lansdown plc,GB00B1VZ0M25,HL.,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-22,2024-05-23,Possible offer,2024-25
+CAND0326,Capital & Regional plc,GB00BL6XZ716,CAL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-23,2024-05-23,Possible offer,2024-25
+CAND0328,Foresight Sustainable Forestry Company plc,GB00BMDPKM71,FSF,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-05-29,2024-05-29,Rule 2.7 firm offer,2024-25
+CAND0329,Tritax Eurobox plc,GB00BG382L74,EBOX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-06-03,2024-06-03,Possible offer,2024-25
+CAND0331,GRC International Group plc,GB00BG06MV41,GRC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-06-05,2024-06-06,Rule 2.7 firm offer,2024-25
+CAND0333,Trident Royalties plc,GB00BF7J2535,TRR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-06-13,2024-06-13,Rule 2.7 firm offer,2024-25
+CAND0334,Global Ports Holding plc,GB00BD2ZT390,GPH,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-06-14,2024-06-14,Possible offer,2024-25
+CAND0335,Britvic plc,GB00B0N8QD54,BVIC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-06-21,2024-06-21,Possible offer,2024-25
+CAND0337,Plant Health Care plc,GB00B01JC540,PHC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-06-26,2024-06-26,Rule 2.7 firm offer,2024-25
+CAND0339,Ascential plc,GB00BQFH6320,ASCL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-07-23,2024-07-24,Possible offer,2024-25
+CAND0341,I3 Energy plc,GB00BDHXPJ60,I3E,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-08-19,2024-08-20,Rule 2.7 firm offer,2024-25
+CAND0343,Eckoh Plc,GB0033359141,ECK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-08-22,2024-08-22,Possible offer,2024-25
+CAND0346,Centamin plc,JE00B5TT1872,CEY,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-09-10,2024-09-10,Rule 2.7 firm offer,2024-25
+CAND0347,TI Fluid Systems plc,GB00BYQB9V88,TIFS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-09-14,2024-09-16,Possible offer,2024-25
+CAND0349,Learning Technologies Group plc,GB00B4T7HX10,LTG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-09-27,2024-09-27,Possible offer,2024-25
+CAND0354,Brown (N.) Group plc,,BWNG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-10-17,2024-10-17,Rule 2.7 firm offer,2024-25
+CAND0356,Good Energy Group plc,GB0033600353,GOOD,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-10-28,2024-10-28,Possible offer,2024-25
+CAND0358,Hummingbird Resources plc,GB00B60BWY28,HUM,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-11-06,2024-11-07,Possible offer,2024-25
+CAND0359,Aquis Exchange plc,GB00BD5JNK30,AQX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-11-11,2024-11-11,Rule 2.7 firm offer,2024-25
+CAND0361,National World plc,GB00BJN5J635,NWOR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-11-22,2024-11-22,Possible offer,2024-25
+CAND0362,Direct Line Insurance Group plc,GB00BY9DOY18,DLG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-11-27,2024-11-28,Possible offer,2024-25
+CAND0363,Renewi plc,GB00BNR4T868,RWI,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-11-28,2024-11-28,Possible offer,2024-25
+CAND0364,Loungers plc,GB00BH4JR002,LGRS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-11-28,2024-11-28,Rule 2.7 firm offer,2024-25
+CAND0365,Condor Gold plc,GB00B8225591,CNR,"AIM, London Stock Exchange",LONDON_AIM,2024-12-01,2024-12-02,Possible offer,2024-25
+CAND0366,Brand Architekts Group plc,GB0008667304,BAR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-12-05,2024-12-05,Rule 2.7 firm offer,2024-25
+CAND0369,De La Rue Plc,GB00B3DGH821,DLAR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-12-12,2024-12-12,Possible offer,2024-25
+CAND0370,Intelligent Ultrasound Group plc,GB00BN791Q39,IUG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-12-19,2024-12-19,Rule 2.7 firm offer,2024-25
+CAND0374,Alliance Pharma plc,GB0031030819,APH,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-01-10,2025-01-10,Rule 2.7 firm offer,2024-25
+CAND0377,Dowlais Group plc,GB00BMWRZ071,DWL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-01-29,2025-01-29,Rule 2.7 firm offer,2024-25
+CAND0378,Crimson Tide plc,GB00BRJRV969,TIDE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-02-11,2025-02-11,Rule 2.7 firm offer,2024-25
+CAND0380,Assura plc,GB00BVGBWW93,AGR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-02-14,2025-02-17,Possible offer,2024-25
+CAND0381,Wood Group (John) plc,GB00B5N0P849,WG.,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-02-24,2025-02-24,Possible offer,2024-25
+CAND0382,Warehouse REIT plc,GB00BD2NCM38,WHR,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-03-03,2025-03-04,Possible offer,2024-25
+CAND0384,Care REIT plc,GB00BYXVMJ03,CRT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-03-11,2025-03-11,Rule 2.7 firm offer,2024-25
+CAND0385,Kingswood Holdings Limited,GG00BKY4K072,KWG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-03-12,2025-03-12,Possible offer,2024-25
+CAND0387,Bakkavor Group plc,GB00BF8J3Z99,BAKK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-03-14,2025-03-14,Possible offer,2024-25
+CAND0388,Harmony Energy Income Trust plc,GB00BLNNFY18,HEIT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-03-17,2025-03-17,Possible offer,2024-25
+CAND0391,Serinus Energy plc,,SENX,"AIM, London Stock Exchange",LONDON_AIM,2025-03-24,2025-03-24,Rule 2.7 firm offer,2024-25
+CAND0393,Highcroft Investments Plc,GB0004254875,HCFT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-03-27,2025-03-27,Rule 2.7 firm offer,2024-25
+CAND0394,Alphawave IP Group plc,GB00BNDRMJ14,AWE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-01,2025-04-01,Possible offer,2025-26
+CAND0396,Induction Healthcare Group plc,GB00BJ0M3545,INHC,"AIM, London Stock Exchange",LONDON_AIM,2025-04-10,2025-04-10,Rule 2.7 firm offer,2025-26
+CAND0397,Urban Logistics REIT plc,GB00BYV8MN78,SHED,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-11,2025-04-11,Possible offer,2025-26
+CAND0398,Science In Sport plc,GB00BBPV5329,SIS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-16,2025-04-16,Possible offer,2025-26
+CAND0399,Inspired plc,GB00BR2Q0V58,INSE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-22,2025-04-22,Rule 2.7 firm offer,2025-26
+CAND0400,Anexo Group plc,GB00BF2G3L29,ANX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-22,2025-04-22,Possible offer,2025-26
+CAND0401,Argentex Group plc,GB00BJLPH056,AGFX,"AIM, London Stock Exchange",LONDON_AIM,2025-04-23,2025-04-23,Possible offer,2025-26
+CAND0402,Pod Point Group Holdings plc,GB00BNDRD100,PODP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-24,2025-04-24,Possible offer,2025-26
+CAND0403,Deliveroo plc,GB00BNC5T391,ROO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-04-25,2025-04-28,Possible offer,2025-26
+CAND0405,Trakm8 Holdings Plc,GB00B0P1RP10,TRAK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-01,2025-05-01,Rule 2.7 firm offer,2025-26
+CAND0406,Alpha Group International plc,GB00BF1TM596,ALPH,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-02,2025-05-06,Possible offer,2025-26
+CAND0408,FD Technologies plc,GB0031477770,FDP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-07,2025-05-07,Possible offer,2025-26
+CAND0410,Kinovo plc,GB00BV9GHQ09,KINO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-12,2025-05-12,Possible offer,2025-26
+CAND0411,H&T Group plc,GB00B12RQD06,HAT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-14,2025-05-14,Rule 2.7 firm offer,2025-26
+CAND0413,Renold Plc,GB0007325078,RNO,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-20,2025-05-20,Possible offer,2025-26
+CAND0414,Adriatic Metals plc,GB00BL0L5G04,ADT1,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-20,2025-05-20,Possible offer,2025-26
+CAND0416,Benchmark Holdings plc,GB00BGHPT808,BMK,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-05-23,2025-05-23,Rule 2.7 firm offer,2025-26
+CAND0417,Frenkel Topping Group plc,GB00B01YXQ71,FEN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-06-02,2025-06-02,Possible offer,2025-26
+CAND0418,Marlowe plc,GB00BD8SLV43,MRL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-06-04,2025-06-04,Possible offer,2025-26
+CAND0419,Empiric Student Property plc,GB00BLWDVR75,ESP,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-06-05,2025-06-05,Possible offer,2025-26
+CAND0420,Spectris Plc,GB0003308607,SXS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-06-09,2025-06-09,Possible offer,2025-26
+CAND0421,Ricardo Plc,GB0007370074,RCDO,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2025-06-11,2025-06-11,Rule 2.7 firm offer,2025-26
+CAND0423,Downing Renewables & Infrastructure Trust plc,GB00BLF7PP25,DORE,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-06-20,2025-06-20,Rule 2.7 firm offer,2025-26
+CAND0424,Deltic Energy plc,GB00BNTY2N01,DELT,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-06-30,2025-06-30,Rule 2.7 firm offer,2025-26
+CAND0426,Apax Global Alpha Limited,GG00BWWYMV85,APAX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-07-21,2025-07-21,Rule 2.7 firm offer,2025-26
+CAND0427,International Personal Finance plc,GB00B1YKG049,IPF,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-07-30,2025-07-30,Possible offer,2025-26
+CAND0429,Just Group Plc,GB00BCRX1J15,JUST,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-07-31,2025-07-31,Rule 2.7 firm offer,2025-26
+CAND0430,Epwin Group Plc,GB00BNGY4Y86,EPWN,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-08-07,2025-08-07,Rule 2.7 firm offer,2025-26
+CAND0431,JTC plc,JE00BF4X3P53,JTC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-08-29,2025-08-29,Possible offer,2025-26
+CAND0433,Treatt Plc,GB00BKS7YK08,TET,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-09-08,2025-09-08,Rule 2.7 firm offer,2025-26
+CAND0437,Petershill Partners plc,GB00BL9ZF303,PHLL,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-09-25,2025-09-25,Rule 2.7 firm offer,2025-26
+CAND0440,Challenger Energy Group plc,IM00BPLZ1D89,CEG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-10-09,2025-10-09,Rule 2.7 firm offer,2025-26
+CAND0442,Inspecs Group plc,GB00BK6JPP03,SPEC,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-10-23,2025-10-23,Possible offer,2025-26
+CAND0444,Idox plc,GB0002998192,IDOX,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-10-28,2025-10-28,Rule 2.7 firm offer,2025-26
+CAND0445,TT Electronics Plc,GB0008711763,TTG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-10-30,2025-10-30,Rule 2.7 firm offer,2025-26
+CAND0448,WH Ireland Group Plc,GB0009241885,WHI,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-11-12,2025-11-13,Possible offer,2025-26
+CAND0451,Walker Crips Group plc,GB00B1YMRV88,WCW,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2025-11-24,2025-11-24,Rule 2.7 firm offer,2025-26
+CAND0453,Essensys plc,GB00BJL1ZF49,ESYS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-11-28,2025-11-28,Possible offer,2025-26
+CAND0454,Solgold plc,GB00B0WD0R35,SOLG,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-11-28,2025-11-28,Possible offer,2025-26
+CAND0455,1Spatial plc,GB00BFZ45C84,SPA,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-12-12,2025-12-12,Possible offer,2025-26
+CAND0461,Beazley plc,GB00BYQ0JC66,BEZ,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2026-01-19,2026-01-19,Possible offer,2025-26
+CAND0462,Kitwave Group plc,GB00BNYKB709,KITW,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2026-01-22,2026-01-22,Rule 2.7 firm offer,2025-26
+CAND0464,Life Science REIT plc,GB00BP5X4Q29,LABS,London Stock Exchange,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2026-01-28,2026-01-28,Rule 2.7 firm offer,2025-26
+CAND0466,CAB Payments Holdings plc,GB00BMCYKB41,CABP,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2026-02-02,2026-02-02,Possible offer,2025-26
+CAND0468,Schroders Plc,GB00BP9LHF23,SDR,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2026-02-12,2026-02-12,Rule 2.7 firm offer,2025-26
+CAND0469,Augmentum Fintech plc,GB00BG12XV81,AUGM,"Main Market, London Stock Exchange",LONDON_MAIN_MARKET,2026-02-25,2026-02-25,Rule 2.7 firm offer,2025-26
+CAND0471,Amedeo Air Four Plus Limited,GG00BQKNKR70,AA4,"Main Market, Specialist Fund Segment, London Stock Exchange",LONDON_MAIN_MARKET_SPECIALIST_FUND_SEGMENT,2026-03-06,2026-03-06,Rule 2.7 firm offer,2025-26

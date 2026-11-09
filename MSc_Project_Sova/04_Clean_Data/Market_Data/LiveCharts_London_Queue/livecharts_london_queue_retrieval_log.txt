@@ -1,0 +1,338 @@
+retrieval_date 2026-11-09
+provider LiveCharts UK public historical pages
+queue MSc_Project_Sova/04_Clean_Data/Market_Data_Eligibility/provisional_london_market_data_queue.csv
+delay_seconds 1.0
+max_pages 100
+target_pre_day0 200
+resume_completed 12
+CAND0001 page 0 status 200 bytes 82680 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS
+CAND0001 cumulative rows=30 oldest=2021-03-01 pre_day0=0
+CAND0001 page 1 status 200 bytes 82737 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-30
+CAND0001 cumulative rows=60 oldest=2021-01-18 pre_day0=0
+CAND0001 page 2 status 200 bytes 82775 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-60
+CAND0001 cumulative rows=90 oldest=2020-12-02 pre_day0=0
+CAND0001 page 3 status 200 bytes 82789 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-90
+CAND0001 cumulative rows=120 oldest=2020-10-20 pre_day0=0
+CAND0001 page 4 status 200 bytes 82577 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-120
+CAND0001 cumulative rows=150 oldest=2020-09-07 pre_day0=0
+CAND0001 page 5 status 200 bytes 82566 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-150
+CAND0001 cumulative rows=180 oldest=2020-07-24 pre_day0=0
+CAND0001 page 6 status 200 bytes 82606 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-180
+CAND0001 cumulative rows=210 oldest=2020-06-12 pre_day0=0
+CAND0001 page 7 status 200 bytes 82620 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-210
+CAND0001 cumulative rows=240 oldest=2020-04-28 pre_day0=0
+CAND0001 page 8 status 200 bytes 82588 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-240
+CAND0001 cumulative rows=270 oldest=2020-03-10 pre_day0=18
+CAND0001 page 9 status 200 bytes 82586 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-270
+CAND0001 cumulative rows=300 oldest=2020-01-27 pre_day0=48
+CAND0001 page 10 status 200 bytes 82589 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-300
+CAND0001 cumulative rows=330 oldest=2019-12-10 pre_day0=78
+CAND0001 page 11 status 200 bytes 82578 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-330
+CAND0001 cumulative rows=360 oldest=2019-10-29 pre_day0=108
+CAND0001 page 12 status 200 bytes 82604 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-360
+CAND0001 cumulative rows=390 oldest=2019-09-13 pre_day0=138
+CAND0001 page 13 status 200 bytes 82611 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-390
+CAND0001 cumulative rows=420 oldest=2019-08-01 pre_day0=168
+CAND0001 page 14 status 200 bytes 82591 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-420
+CAND0001 cumulative rows=450 oldest=2019-06-13 pre_day0=198
+CAND0001 page 15 status 200 bytes 82608 url https://www.livecharts.co.uk/share_prices/historic-data-VGAS-start-450
+CAND0001 cumulative rows=480 oldest=2019-04-25 pre_day0=228
+CAND0001 rows 480 pre 228 150=YES 200=YES status REVIEW_REQUIRED
+CAND0002 skip already complete status=REVIEW_REQUIRED pre=203
+CAND0003 skip already complete status=PASS pre=223
+CAND0004 page 0 status 200 bytes 82731 url https://www.livecharts.co.uk/share_prices/historic-data-COS
+CAND0004 cumulative rows=30 oldest=2020-10-05 pre_day0=0
+CAND0004 page 1 status 200 bytes 82814 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-30
+CAND0004 cumulative rows=60 oldest=2020-08-20 pre_day0=0
+CAND0004 page 2 status 200 bytes 82800 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-60
+CAND0004 cumulative rows=90 oldest=2020-07-09 pre_day0=0
+CAND0004 page 3 status 200 bytes 82803 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-90
+CAND0004 cumulative rows=120 oldest=2020-05-27 pre_day0=0
+CAND0004 page 4 status 200 bytes 82631 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-120
+CAND0004 cumulative rows=150 oldest=2020-04-09 pre_day0=3
+CAND0004 page 5 status 200 bytes 82591 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-150
+CAND0004 cumulative rows=180 oldest=2020-02-26 pre_day0=33
+CAND0004 page 6 status 200 bytes 82595 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-180
+CAND0004 cumulative rows=210 oldest=2020-01-13 pre_day0=63
+CAND0004 page 7 status 200 bytes 82557 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-210
+CAND0004 cumulative rows=240 oldest=2019-11-26 pre_day0=93
+CAND0004 page 8 status 200 bytes 82559 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-240
+CAND0004 cumulative rows=270 oldest=2019-10-15 pre_day0=123
+CAND0004 page 9 status 200 bytes 82544 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-270
+CAND0004 cumulative rows=300 oldest=2019-08-30 pre_day0=153
+CAND0004 page 10 status 200 bytes 82573 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-300
+CAND0004 cumulative rows=320 oldest=2019-08-01 pre_day0=173
+CAND0004 page 11 status 200 bytes 82618 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-330
+CAND0004 cumulative rows=338 oldest=2019-07-08 pre_day0=191
+CAND0004 page 12 status 200 bytes 82636 url https://www.livecharts.co.uk/share_prices/historic-data-COS-start-360
+CAND0004 cumulative rows=354 oldest=2019-06-14 pre_day0=207
+CAND0004 rows 354 pre 207 150=YES 200=YES status REVIEW_REQUIRED
+CAND0009 page 0 status 200 bytes 82727 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD
+CAND0009 cumulative rows=30 oldest=2020-07-22 pre_day0=0
+CAND0009 page 1 status 200 bytes 82801 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-30
+CAND0009 cumulative rows=60 oldest=2020-06-09 pre_day0=0
+CAND0009 page 2 status 200 bytes 82777 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-60
+CAND0009 cumulative rows=90 oldest=2020-04-24 pre_day0=30
+CAND0009 page 3 status 200 bytes 82785 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-90
+CAND0009 cumulative rows=120 oldest=2020-03-09 pre_day0=60
+CAND0009 page 4 status 200 bytes 82569 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-120
+CAND0009 cumulative rows=150 oldest=2020-01-24 pre_day0=90
+CAND0009 page 5 status 200 bytes 82547 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-150
+CAND0009 cumulative rows=180 oldest=2019-12-09 pre_day0=120
+CAND0009 page 6 status 200 bytes 82568 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-180
+CAND0009 cumulative rows=210 oldest=2019-10-28 pre_day0=150
+CAND0009 page 7 status 200 bytes 82551 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-210
+CAND0009 cumulative rows=240 oldest=2019-09-16 pre_day0=180
+CAND0009 page 8 status 200 bytes 82579 url https://www.livecharts.co.uk/share_prices/historic-data-BHRD-start-240
+CAND0009 cumulative rows=270 oldest=2019-07-22 pre_day0=210
+CAND0009 rows 270 pre 210 150=YES 200=YES status REVIEW_REQUIRED
+CAND0010 page 0 status 200 bytes 82957 url https://www.livecharts.co.uk/share_prices/historic-data-CERP
+CAND0010 cumulative rows=30 oldest=2020-06-29 pre_day0=0
+CAND0010 page 1 status 200 bytes 83013 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-30
+CAND0010 cumulative rows=60 oldest=2020-05-14 pre_day0=18
+CAND0010 page 2 status 200 bytes 83012 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-60
+CAND0010 cumulative rows=90 oldest=2020-03-27 pre_day0=48
+CAND0010 page 3 status 200 bytes 83000 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-90
+CAND0010 cumulative rows=120 oldest=2020-02-14 pre_day0=78
+CAND0010 page 4 status 200 bytes 82805 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-120
+CAND0010 cumulative rows=150 oldest=2019-12-31 pre_day0=108
+CAND0010 page 5 status 200 bytes 82801 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-150
+CAND0010 cumulative rows=180 oldest=2019-11-15 pre_day0=138
+CAND0010 page 6 status 200 bytes 82788 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-180
+CAND0010 cumulative rows=210 oldest=2019-10-04 pre_day0=168
+CAND0010 page 7 status 200 bytes 82805 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-210
+CAND0010 cumulative rows=240 oldest=2019-08-22 pre_day0=198
+CAND0010 page 8 status 200 bytes 82797 url https://www.livecharts.co.uk/share_prices/historic-data-CERP-start-240
+CAND0010 cumulative rows=270 oldest=2019-07-05 pre_day0=228
+CAND0010 rows 270 pre 228 150=YES 200=YES status REVIEW_REQUIRED
+CAND0013 page 0 status 200 bytes 82931 url https://www.livecharts.co.uk/share_prices/historic-data-CLL
+CAND0013 cumulative rows=30 oldest=2020-07-01 pre_day0=0
+CAND0013 page 1 status 200 bytes 82951 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-30
+CAND0013 cumulative rows=60 oldest=2020-05-18 pre_day0=30
+CAND0013 page 2 status 200 bytes 82951 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-60
+CAND0013 cumulative rows=90 oldest=2020-03-31 pre_day0=60
+CAND0013 page 3 status 200 bytes 82960 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-90
+CAND0013 cumulative rows=120 oldest=2020-02-18 pre_day0=90
+CAND0013 page 4 status 200 bytes 82764 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-120
+CAND0013 cumulative rows=150 oldest=2020-01-03 pre_day0=120
+CAND0013 page 5 status 200 bytes 82758 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-150
+CAND0013 cumulative rows=180 oldest=2019-11-19 pre_day0=150
+CAND0013 page 6 status 200 bytes 82757 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-180
+CAND0013 cumulative rows=210 oldest=2019-10-08 pre_day0=180
+CAND0013 page 7 status 200 bytes 82763 url https://www.livecharts.co.uk/share_prices/historic-data-CLL-start-210
+CAND0013 cumulative rows=240 oldest=2019-08-27 pre_day0=210
+CAND0013 rows 240 pre 210 150=YES 200=YES status PASS
+CAND0014 page 0 status 200 bytes 83163 url https://www.livecharts.co.uk/share_prices/historic-data-RRE
+CAND0014 cumulative rows=30 oldest=2020-07-23 pre_day0=0
+CAND0014 page 1 status 200 bytes 83106 url https://www.livecharts.co.uk/share_prices/historic-data-RRE-start-30
+CAND0014 cumulative rows=60 oldest=2019-01-31 pre_day0=17
+CAND0014 rows 60 pre 17 150=NO 200=NO status REVIEW_REQUIRED
+CAND0017 page 0 status 200 bytes 83048 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL
+CAND0017 cumulative rows=30 oldest=2020-07-30 pre_day0=0
+CAND0017 page 1 status 200 bytes 83111 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-30
+CAND0017 cumulative rows=60 oldest=2020-06-17 pre_day0=24
+CAND0017 page 2 status 200 bytes 83129 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-60
+CAND0017 cumulative rows=90 oldest=2020-05-01 pre_day0=54
+CAND0017 page 3 status 200 bytes 83130 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-90
+CAND0017 cumulative rows=120 oldest=2020-03-17 pre_day0=84
+CAND0017 page 4 status 200 bytes 82942 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-120
+CAND0017 cumulative rows=150 oldest=2020-02-03 pre_day0=114
+CAND0017 page 5 status 200 bytes 82941 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-150
+CAND0017 cumulative rows=180 oldest=2019-12-16 pre_day0=144
+CAND0017 page 6 status 200 bytes 82944 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-180
+CAND0017 cumulative rows=210 oldest=2019-11-04 pre_day0=174
+CAND0017 page 7 status 200 bytes 82943 url https://www.livecharts.co.uk/share_prices/historic-data-HWSL-start-210
+CAND0017 cumulative rows=240 oldest=2019-09-23 pre_day0=204
+CAND0017 rows 240 pre 204 150=YES 200=YES status REVIEW_REQUIRED
+CAND0019 page 0 status 200 bytes 83106 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG
+CAND0019 cumulative rows=30 oldest=2020-10-08 pre_day0=0
+CAND0019 page 1 status 200 bytes 83207 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-30
+CAND0019 cumulative rows=60 oldest=2020-08-25 pre_day0=0
+CAND0019 page 2 status 200 bytes 83199 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-60
+CAND0019 cumulative rows=90 oldest=2020-07-14 pre_day0=11
+CAND0019 page 3 status 200 bytes 83167 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-90
+CAND0019 cumulative rows=120 oldest=2020-06-01 pre_day0=41
+CAND0019 page 4 status 200 bytes 82975 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-120
+CAND0019 cumulative rows=150 oldest=2020-04-16 pre_day0=71
+CAND0019 page 5 status 200 bytes 83007 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-150
+CAND0019 cumulative rows=180 oldest=2020-02-28 pre_day0=101
+CAND0019 page 6 status 200 bytes 82995 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-180
+CAND0019 cumulative rows=210 oldest=2020-01-16 pre_day0=131
+CAND0019 page 7 status 200 bytes 82973 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-210
+CAND0019 cumulative rows=240 oldest=2019-11-29 pre_day0=161
+CAND0019 page 8 status 200 bytes 82972 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-240
+CAND0019 cumulative rows=270 oldest=2019-10-18 pre_day0=191
+CAND0019 page 9 status 200 bytes 82975 url https://www.livecharts.co.uk/share_prices/historic-data-HSTG-start-270
+CAND0019 cumulative rows=300 oldest=2019-09-06 pre_day0=221
+CAND0019 rows 300 pre 221 150=YES 200=YES status REVIEW_REQUIRED
+CAND0020 page 0 status 200 bytes 82729 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH
+CAND0020 cumulative rows=30 oldest=2020-09-01 pre_day0=0
+CAND0020 page 1 status 200 bytes 82796 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-30
+CAND0020 cumulative rows=60 oldest=2020-07-20 pre_day0=8
+CAND0020 page 2 status 200 bytes 82807 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-60
+CAND0020 cumulative rows=90 oldest=2020-06-05 pre_day0=38
+CAND0020 page 3 status 200 bytes 82810 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-90
+CAND0020 cumulative rows=120 oldest=2020-04-22 pre_day0=68
+CAND0020 page 4 status 200 bytes 82581 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-120
+CAND0020 cumulative rows=150 oldest=2020-03-05 pre_day0=98
+CAND0020 page 5 status 200 bytes 82581 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-150
+CAND0020 cumulative rows=180 oldest=2020-01-17 pre_day0=128
+CAND0020 page 6 status 200 bytes 82544 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-180
+CAND0020 cumulative rows=210 oldest=2019-11-29 pre_day0=158
+CAND0020 page 7 status 200 bytes 82597 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-210
+CAND0020 cumulative rows=240 oldest=2019-10-10 pre_day0=188
+CAND0020 page 8 status 200 bytes 82640 url https://www.livecharts.co.uk/share_prices/historic-data-HMLH-start-240
+CAND0020 cumulative rows=270 oldest=2019-07-23 pre_day0=218
+CAND0020 rows 270 pre 218 150=YES 200=YES status REVIEW_REQUIRED
+CAND0021 page 0 status 200 bytes 82802 url https://www.livecharts.co.uk/share_prices/historic-data-SDL
+CAND0021 cumulative rows=30 oldest=2020-09-22 pre_day0=0
+CAND0021 page 1 status 200 bytes 82837 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-30
+CAND0021 cumulative rows=60 oldest=2020-08-10 pre_day0=13
+CAND0021 page 2 status 200 bytes 82816 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-60
+CAND0021 cumulative rows=90 oldest=2020-06-29 pre_day0=43
+CAND0021 page 3 status 200 bytes 82811 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-90
+CAND0021 cumulative rows=120 oldest=2020-05-14 pre_day0=73
+CAND0021 page 4 status 200 bytes 82633 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-120
+CAND0021 cumulative rows=150 oldest=2020-03-27 pre_day0=103
+CAND0021 page 5 status 200 bytes 82627 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-150
+CAND0021 cumulative rows=180 oldest=2020-02-14 pre_day0=133
+CAND0021 page 6 status 200 bytes 82619 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-180
+CAND0021 cumulative rows=210 oldest=2019-12-31 pre_day0=163
+CAND0021 page 7 status 200 bytes 82616 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-210
+CAND0021 cumulative rows=240 oldest=2019-11-15 pre_day0=193
+CAND0021 page 8 status 200 bytes 82632 url https://www.livecharts.co.uk/share_prices/historic-data-SDL-start-240
+CAND0021 cumulative rows=270 oldest=2019-10-04 pre_day0=223
+CAND0021 rows 270 pre 223 150=YES 200=YES status PASS
+CAND0022 page 0 status 200 bytes 83172 url https://www.livecharts.co.uk/share_prices/historic-data-HGM
+CAND0022 cumulative rows=30 oldest=2020-10-07 pre_day0=0
+CAND0022 page 1 status 200 bytes 83226 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-30
+CAND0022 cumulative rows=60 oldest=2020-08-24 pre_day0=0
+CAND0022 page 2 status 200 bytes 83227 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-60
+CAND0022 cumulative rows=90 oldest=2020-07-13 pre_day0=14
+CAND0022 page 3 status 200 bytes 83195 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-90
+CAND0022 cumulative rows=120 oldest=2020-05-29 pre_day0=44
+CAND0022 page 4 status 200 bytes 83006 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-120
+CAND0022 cumulative rows=150 oldest=2020-04-15 pre_day0=74
+CAND0022 page 5 status 200 bytes 83036 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-150
+CAND0022 cumulative rows=180 oldest=2020-02-28 pre_day0=104
+CAND0022 page 6 status 200 bytes 83022 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-180
+CAND0022 cumulative rows=210 oldest=2020-01-16 pre_day0=134
+CAND0022 page 7 status 200 bytes 83006 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-210
+CAND0022 cumulative rows=240 oldest=2019-11-29 pre_day0=164
+CAND0022 page 8 status 200 bytes 82994 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-240
+CAND0022 cumulative rows=270 oldest=2019-10-18 pre_day0=194
+CAND0022 page 9 status 200 bytes 83018 url https://www.livecharts.co.uk/share_prices/historic-data-HGM-start-270
+CAND0022 cumulative rows=300 oldest=2019-09-06 pre_day0=224
+CAND0022 rows 300 pre 224 150=YES 200=YES status PASS
+CAND0023 skip already complete status=PASS pre=210
+CAND0024 page 0 status 200 bytes 82699 url https://www.livecharts.co.uk/share_prices/historic-data-MWG
+CAND0024 cumulative rows=30 oldest=2020-10-28 pre_day0=0
+CAND0024 page 1 status 200 bytes 82794 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-30
+CAND0024 cumulative rows=60 oldest=2020-09-14 pre_day0=0
+CAND0024 page 2 status 200 bytes 82805 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-60
+CAND0024 cumulative rows=90 oldest=2020-07-31 pre_day0=20
+CAND0024 page 3 status 200 bytes 82794 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-90
+CAND0024 cumulative rows=120 oldest=2020-06-19 pre_day0=50
+CAND0024 page 4 status 200 bytes 82621 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-120
+CAND0024 cumulative rows=150 oldest=2020-05-05 pre_day0=80
+CAND0024 page 5 status 200 bytes 82629 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-150
+CAND0024 cumulative rows=180 oldest=2020-03-19 pre_day0=110
+CAND0024 page 6 status 200 bytes 82598 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-180
+CAND0024 cumulative rows=210 oldest=2020-02-05 pre_day0=140
+CAND0024 page 7 status 200 bytes 82590 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-210
+CAND0024 cumulative rows=240 oldest=2019-12-19 pre_day0=170
+CAND0024 page 8 status 200 bytes 82578 url https://www.livecharts.co.uk/share_prices/historic-data-MWG-start-240
+CAND0024 cumulative rows=270 oldest=2019-11-07 pre_day0=200
+CAND0024 rows 270 pre 200 150=YES 200=YES status REVIEW_REQUIRED
+CAND0025 page 0 status 200 bytes 83012 url https://www.livecharts.co.uk/share_prices/historic-data-MCS
+CAND0025 cumulative rows=30 oldest=2020-12-17 pre_day0=0
+CAND0025 page 1 status 200 bytes 83081 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-30
+CAND0025 cumulative rows=60 oldest=2020-11-05 pre_day0=0
+CAND0025 page 2 status 200 bytes 82986 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-60
+CAND0025 cumulative rows=90 oldest=2020-09-22 pre_day0=22
+CAND0025 page 3 status 200 bytes 82928 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-90
+CAND0025 cumulative rows=120 oldest=2020-08-10 pre_day0=52
+CAND0025 page 4 status 200 bytes 82765 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-120
+CAND0025 cumulative rows=150 oldest=2020-06-29 pre_day0=82
+CAND0025 page 5 status 200 bytes 82788 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-150
+CAND0025 cumulative rows=180 oldest=2020-05-14 pre_day0=112
+CAND0025 page 6 status 200 bytes 82773 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-180
+CAND0025 cumulative rows=210 oldest=2020-03-27 pre_day0=142
+CAND0025 page 7 status 200 bytes 82852 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-210
+CAND0025 cumulative rows=240 oldest=2020-02-14 pre_day0=172
+CAND0025 page 8 status 200 bytes 82857 url https://www.livecharts.co.uk/share_prices/historic-data-MCS-start-240
+CAND0025 cumulative rows=270 oldest=2019-12-31 pre_day0=202
+CAND0025 rows 270 pre 202 150=YES 200=YES status REVIEW_REQUIRED
+CAND0028 page 0 status 200 bytes 82860 url https://www.livecharts.co.uk/share_prices/historic-data-GFS
+CAND0028 cumulative rows=30 oldest=2021-03-19 pre_day0=0
+CAND0028 page 1 status 200 bytes 82917 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-30
+CAND0028 cumulative rows=60 oldest=2021-02-05 pre_day0=0
+CAND0028 page 2 status 200 bytes 82902 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-60
+CAND0028 cumulative rows=90 oldest=2020-12-22 pre_day0=0
+CAND0028 page 3 status 200 bytes 82908 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-90
+CAND0028 cumulative rows=120 oldest=2020-11-10 pre_day0=0
+CAND0028 page 4 status 200 bytes 82724 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-120
+CAND0028 cumulative rows=150 oldest=2020-09-28 pre_day0=0
+CAND0028 page 5 status 200 bytes 82723 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-150
+CAND0028 cumulative rows=180 oldest=2020-08-13 pre_day0=21
+CAND0028 page 6 status 200 bytes 82721 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-180
+CAND0028 cumulative rows=210 oldest=2020-07-02 pre_day0=51
+CAND0028 page 7 status 200 bytes 82686 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-210
+CAND0028 cumulative rows=240 oldest=2020-05-19 pre_day0=81
+CAND0028 page 8 status 200 bytes 82629 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-240
+CAND0028 cumulative rows=270 oldest=2020-04-01 pre_day0=111
+CAND0028 page 9 status 200 bytes 82684 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-270
+CAND0028 cumulative rows=300 oldest=2020-02-19 pre_day0=141
+CAND0028 page 10 status 200 bytes 82718 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-300
+CAND0028 cumulative rows=330 oldest=2020-01-06 pre_day0=171
+CAND0028 page 11 status 200 bytes 82716 url https://www.livecharts.co.uk/share_prices/historic-data-GFS-start-330
+CAND0028 cumulative rows=360 oldest=2019-11-20 pre_day0=201
+CAND0028 rows 360 pre 201 150=YES 200=YES status PASS
+CAND0030 page 0 status 200 bytes 83001 url https://www.livecharts.co.uk/share_prices/historic-data-WMH
+CAND0030 cumulative rows=30 oldest=2021-03-10 pre_day0=0
+CAND0030 page 1 status 200 bytes 83039 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-30
+CAND0030 cumulative rows=60 oldest=2021-01-27 pre_day0=0
+CAND0030 page 2 status 200 bytes 83038 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-60
+CAND0030 cumulative rows=90 oldest=2020-12-11 pre_day0=0
+CAND0030 page 3 status 200 bytes 83045 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-90
+CAND0030 cumulative rows=120 oldest=2020-10-30 pre_day0=0
+CAND0030 page 4 status 200 bytes 82861 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-120
+CAND0030 cumulative rows=150 oldest=2020-09-16 pre_day0=6
+CAND0030 page 5 status 200 bytes 82856 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-150
+CAND0030 cumulative rows=180 oldest=2020-08-04 pre_day0=36
+CAND0030 page 6 status 200 bytes 82855 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-180
+CAND0030 cumulative rows=210 oldest=2020-06-23 pre_day0=66
+CAND0030 page 7 status 200 bytes 82855 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-210
+CAND0030 cumulative rows=240 oldest=2020-05-07 pre_day0=96
+CAND0030 page 8 status 200 bytes 82781 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-240
+CAND0030 cumulative rows=270 oldest=2020-03-23 pre_day0=126
+CAND0030 page 9 status 200 bytes 82834 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-270
+CAND0030 cumulative rows=300 oldest=2020-02-07 pre_day0=156
+CAND0030 page 10 status 200 bytes 82845 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-300
+CAND0030 cumulative rows=330 oldest=2019-12-23 pre_day0=186
+CAND0030 page 11 status 200 bytes 82853 url https://www.livecharts.co.uk/share_prices/historic-data-WMH-start-330
+CAND0030 cumulative rows=360 oldest=2019-11-11 pre_day0=216
+CAND0030 rows 360 pre 216 150=YES 200=YES status PASS
+CAND0031 page 0 status 200 bytes 82998 url https://www.livecharts.co.uk/share_prices/historic-data-TALK
+CAND0031 cumulative rows=30 oldest=2021-02-01 pre_day0=0
+CAND0031 page 1 status 200 bytes 83061 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-30
+CAND0031 cumulative rows=60 oldest=2020-12-16 pre_day0=0
+CAND0031 page 2 status 200 bytes 83056 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-60
+CAND0031 cumulative rows=90 oldest=2020-11-04 pre_day0=0
+CAND0031 page 3 status 200 bytes 83083 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-90
+CAND0031 cumulative rows=120 oldest=2020-09-21 pre_day0=12
+CAND0031 page 4 status 200 bytes 82866 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-120
+CAND0031 cumulative rows=150 oldest=2020-08-07 pre_day0=42
+CAND0031 page 5 status 200 bytes 82888 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-150
+CAND0031 cumulative rows=180 oldest=2020-06-26 pre_day0=72
+CAND0031 page 6 status 200 bytes 82876 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-180
+CAND0031 cumulative rows=210 oldest=2020-05-13 pre_day0=102
+CAND0031 page 7 status 200 bytes 82868 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-210
+CAND0031 cumulative rows=240 oldest=2020-03-26 pre_day0=132
+CAND0031 page 8 status 200 bytes 82947 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-240
+CAND0031 cumulative rows=270 oldest=2020-02-12 pre_day0=162
+CAND0031 page 9 status 200 bytes 82982 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-270
+CAND0031 cumulative rows=300 oldest=2019-12-30 pre_day0=192
+CAND0031 page 10 status 200 bytes 82974 url https://www.livecharts.co.uk/share_prices/historic-data-TALK-start-300
+CAND0031 cumulative rows=330 oldest=2019-11-14 pre_day0=222
+CAND0031 rows 330 pre 222 150=YES 200=YES status PASS

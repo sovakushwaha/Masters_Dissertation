@@ -1,0 +1,13 @@
+candidate_id,offeree,verified_market,historical_tidm,offer_period_start,verified_day0,market_classification,source_period,selection_reason
+CAND0002,Castleton Technology plc,"AIM, London Stock Exchange",CTP,2020-04-15,2020-04-15,LONDON_AIM,2020-21,Early AIM control. Day 0 matches the Panel date. Scheme effective, so the line may have been cancelled.
+CAND0003,Georgia Healthcare Group plc,"Main Market, London Stock Exchange",GHG,2020-04-15,2020-04-15,LONDON_MAIN_MARKET,2020-21,Early Main Market control. Day 0 matches the Panel date.
+CAND0023,AA plc,"Main Market, London Stock Exchange",AA.,2020-08-04,2020-08-04,LONDON_MAIN_MARKET,2020-21,Punctuation TIDM. Scheme effective Main Market case from 2020.
+CAND0136,Clipper Logistics Plc,"AIM, London Stock Exchange",CLG,2022-02-20,2022-02-21,LONDON_AIM,2021-22,AIM. Verified Day 0 is the session after the Sunday Panel date.
+CAND0150,Shaftesbury plc,London Stock Exchange,SHB,2022-05-07,2022-05-09,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2022-23,Broad London label. Verified Day 0 is the session after the Saturday Panel date.
+CAND0225,Dechra Pharmaceuticals Plc,"Main Market, premium segment of the Official List",DPH,2023-04-13,2023-04-14,LONDON_MAIN_MARKET,2023-24,Premium Main Market line. Verified Day 0 is the session after the Panel date.
+CAND0264,Tribal Group Plc,London Stock Exchange,TRB,2023-10-05,2023-10-06,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2023-24,Broad London label. Day 0 differs from the Panel date. Source outcome lapsed.
+CAND0325,Hargreaves Lansdown plc,London Stock Exchange,HL.,2024-05-22,2024-05-23,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2024-25,Punctuation TIDM. Broad London label. Day 0 differs from the Panel date.
+CAND0396,Induction Healthcare Group plc,"AIM, London Stock Exchange",INHC,2025-04-10,2025-04-10,LONDON_AIM,2025-26,Later AIM control. Day 0 matches the Panel date.
+CAND0403,Deliveroo plc,London Stock Exchange,ROO,2025-04-25,2025-04-28,LONDON_LINE_SEGMENT_NOT_SPECIFIED,2025-26,Later broad London label. Day 0 is the Monday after the Friday Panel date.
+CAND0468,Schroders Plc,"Main Market, London Stock Exchange",SDR,2026-02-12,2026-02-12,LONDON_MAIN_MARKET,2025-26,Late Main Market control. Day 0 matches the Panel date. No resolution recorded.
+CAND0471,Amedeo Air Four Plus Limited,"Main Market, Specialist Fund Segment, London Stock Exchange",AA4,2026-03-06,2026-03-06,LONDON_MAIN_MARKET_SPECIALIST_FUND_SEGMENT,2025-26,Only Specialist Fund Segment case. Day 0 matches the Panel date.
