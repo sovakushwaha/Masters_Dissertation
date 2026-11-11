@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-11-09T19:53:47",
-  "done": 24,
+  "updated_at": "2026-11-09T20:47:26",
+  "done": 289,
   "total": 289,
-  "current": "CAND0039",
+  "current": "DONE",
   "counts": {
-    "completed": 33,
-    "at_least_150": 31,
-    "at_least_200": 31,
-    "pass": 16,
-    "review_required": 16,
-    "retrieval_failed": 1
+    "completed": 289,
+    "at_least_150": 250,
+    "at_least_200": 250,
+    "pass": 131,
+    "review_required": 120,
+    "retrieval_failed": 38
   },
   "summary_path": "MSc_Project_Sova/04_Clean_Data/Market_Data/LiveCharts_London_Queue/livecharts_london_queue_qc_summary.csv"
 }
