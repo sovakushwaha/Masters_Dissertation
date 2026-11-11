@@ -1,0 +1,530 @@
+retrieval_date 2026-11-09
+gaps 39
+stooq_zip True
+=== CAND0014 RRE RockRose Energy plc ===
+CAND0014 LC page 0 status 200 bytes 83163 url https://www.livecharts.co.uk/share_prices/historic-data-RRE
+CAND0014 LC rows=30 oldest=2020-07-23 pre=0
+CAND0014 LC page 1 status 200 bytes 83106 url https://www.livecharts.co.uk/share_prices/historic-data-RRE-start-30
+CAND0014 LC rows=60 oldest=2019-01-31 pre=17
+CAND0014 Yahoo empty for RRE.L
+CAND0014 BEST LiveCharts pre=17 filled=PARTIAL
+=== CAND0115 UAI U and I Group plc ===
+CAND0115 LC page 0 status 200 bytes 82962 url https://www.livecharts.co.uk/share_prices/historic-data-UAI
+CAND0115 LC rows=30 oldest=2021-11-03 pre=0
+CAND0115 LC page 1 status 200 bytes 82873 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-30
+CAND0115 LC rows=60 oldest=2021-09-22 pre=28
+CAND0115 LC page 2 status 200 bytes 82861 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-60
+CAND0115 LC rows=90 oldest=2021-08-10 pre=58
+CAND0115 LC page 3 status 200 bytes 82859 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-90
+CAND0115 LC rows=120 oldest=2021-06-29 pre=88
+CAND0115 LC page 4 status 200 bytes 82678 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-120
+CAND0115 LC rows=150 oldest=2021-05-17 pre=118
+CAND0115 LC page 5 status 200 bytes 82669 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-150
+CAND0115 LC rows=180 oldest=2021-03-31 pre=148
+CAND0115 LC page 6 status 200 bytes 82670 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-180
+CAND0115 LC rows=210 oldest=2021-02-17 pre=178
+CAND0115 LC page 7 status 200 bytes 82684 url https://www.livecharts.co.uk/share_prices/historic-data-UAI-start-210
+CAND0115 LC rows=240 oldest=2021-01-06 pre=208
+CAND0115 BEST LiveCharts pre=208 filled=YES
+=== CAND0152 GLO ContourGlobal plc ===
+CAND0152 LC page 0 status 200 bytes 82972 url https://www.livecharts.co.uk/share_prices/historic-data-GLO
+CAND0152 LC rows=30 oldest=2022-11-09 pre=0
+CAND0152 LC page 1 status 200 bytes 83004 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-30
+CAND0152 LC rows=60 oldest=2022-09-28 pre=0
+CAND0152 LC page 2 status 200 bytes 83002 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-60
+CAND0152 LC rows=90 oldest=2022-08-15 pre=0
+CAND0152 LC page 3 status 200 bytes 82999 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-90
+CAND0152 LC rows=120 oldest=2022-07-04 pre=0
+CAND0152 LC page 4 status 200 bytes 82837 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-120
+CAND0152 LC rows=150 oldest=2022-05-19 pre=0
+CAND0152 LC page 5 status 200 bytes 82823 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-150
+CAND0152 LC rows=180 oldest=2022-04-04 pre=28
+CAND0152 LC page 6 status 200 bytes 82818 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-180
+CAND0152 LC rows=210 oldest=2022-02-21 pre=58
+CAND0152 LC page 7 status 200 bytes 82818 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-210
+CAND0152 LC rows=240 oldest=2022-01-10 pre=88
+CAND0152 LC page 8 status 200 bytes 82816 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-240
+CAND0152 LC rows=270 oldest=2021-11-24 pre=118
+CAND0152 LC page 9 status 200 bytes 82814 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-270
+CAND0152 LC rows=300 oldest=2021-10-13 pre=148
+CAND0152 LC page 10 status 200 bytes 82815 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-300
+CAND0152 LC rows=330 oldest=2021-09-01 pre=178
+CAND0152 LC page 11 status 200 bytes 82817 url https://www.livecharts.co.uk/share_prices/historic-data-GLO-start-330
+CAND0152 LC rows=360 oldest=2021-07-20 pre=208
+CAND0152 BEST LiveCharts pre=208 filled=YES
+=== CAND0156 CSP Countryside Partnerships plc ===
+CAND0156 LC page 0 status 200 bytes 83120 url https://www.livecharts.co.uk/share_prices/historic-data-CSP
+CAND0156 LC rows=30 oldest=2022-10-03 pre=0
+CAND0156 LC page 1 status 200 bytes 83165 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-30
+CAND0156 LC rows=60 oldest=2022-08-18 pre=0
+CAND0156 LC page 2 status 200 bytes 83133 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-60
+CAND0156 LC rows=90 oldest=2022-07-07 pre=0
+CAND0156 LC page 3 status 200 bytes 83154 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-90
+CAND0156 LC rows=120 oldest=2022-05-24 pre=4
+CAND0156 LC page 4 status 200 bytes 82995 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-120
+CAND0156 LC rows=150 oldest=2022-04-07 pre=34
+CAND0156 LC page 5 status 200 bytes 82998 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-150
+CAND0156 LC rows=180 oldest=2022-02-24 pre=64
+CAND0156 LC page 6 status 200 bytes 83004 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-180
+CAND0156 LC rows=210 oldest=2022-01-13 pre=94
+CAND0156 LC page 7 status 200 bytes 82976 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-210
+CAND0156 LC rows=240 oldest=2021-11-29 pre=124
+CAND0156 LC page 8 status 200 bytes 82971 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-240
+CAND0156 LC rows=270 oldest=2021-10-18 pre=154
+CAND0156 LC page 9 status 200 bytes 82989 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-270
+CAND0156 LC rows=300 oldest=2021-09-06 pre=184
+CAND0156 LC page 10 status 200 bytes 82965 url https://www.livecharts.co.uk/share_prices/historic-data-CSP-start-300
+CAND0156 LC rows=330 oldest=2021-07-23 pre=214
+CAND0156 BEST LiveCharts pre=214 filled=YES
+=== CAND0158 CNE Capricorn Energy plc ===
+CAND0158 LC page 0 status 200 bytes 82917 url https://www.livecharts.co.uk/share_prices/historic-data-CNE
+CAND0158 LC rows=30 oldest=2026-09-28 pre=0
+CAND0158 LC page 1 status 200 bytes 82962 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-30
+CAND0158 LC rows=60 oldest=2026-08-14 pre=0
+CAND0158 LC page 2 status 200 bytes 82969 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-60
+CAND0158 LC rows=90 oldest=2026-07-03 pre=0
+CAND0158 LC page 3 status 200 bytes 82972 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-90
+CAND0158 LC rows=120 oldest=2026-05-21 pre=0
+CAND0158 LC page 4 status 200 bytes 82787 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-120
+CAND0158 LC rows=150 oldest=2026-04-08 pre=0
+CAND0158 LC page 5 status 200 bytes 82784 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-150
+CAND0158 LC rows=180 oldest=2026-02-23 pre=0
+CAND0158 LC page 6 status 200 bytes 82774 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-180
+CAND0158 LC rows=210 oldest=2026-01-12 pre=0
+CAND0158 LC page 7 status 200 bytes 82756 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-210
+CAND0158 LC rows=240 oldest=2025-11-26 pre=0
+CAND0158 LC page 8 status 200 bytes 82767 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-240
+CAND0158 LC rows=270 oldest=2025-10-15 pre=0
+CAND0158 LC page 9 status 200 bytes 82769 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-270
+CAND0158 LC rows=300 oldest=2025-09-03 pre=0
+CAND0158 LC page 10 status 200 bytes 82758 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-300
+CAND0158 LC rows=330 oldest=2025-07-22 pre=0
+CAND0158 LC page 11 status 200 bytes 82760 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-330
+CAND0158 LC rows=360 oldest=2025-06-10 pre=0
+CAND0158 LC page 12 status 200 bytes 82768 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-360
+CAND0158 LC rows=390 oldest=2025-04-25 pre=0
+CAND0158 LC page 13 status 200 bytes 82765 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-390
+CAND0158 LC rows=420 oldest=2025-03-12 pre=0
+CAND0158 LC page 14 status 200 bytes 82762 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-420
+CAND0158 LC rows=450 oldest=2025-01-29 pre=0
+CAND0158 LC page 15 status 200 bytes 82764 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-450
+CAND0158 LC rows=480 oldest=2024-12-13 pre=0
+CAND0158 LC page 16 status 200 bytes 82765 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-480
+CAND0158 LC rows=510 oldest=2024-11-01 pre=0
+CAND0158 LC page 17 status 200 bytes 82768 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-510
+CAND0158 LC rows=540 oldest=2024-09-20 pre=0
+CAND0158 LC page 18 status 200 bytes 82769 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-540
+CAND0158 LC rows=570 oldest=2024-08-08 pre=0
+CAND0158 LC page 19 status 200 bytes 82776 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-570
+CAND0158 LC rows=600 oldest=2024-06-27 pre=0
+CAND0158 LC page 20 status 200 bytes 82788 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-600
+CAND0158 LC rows=630 oldest=2024-05-15 pre=0
+CAND0158 LC page 21 status 200 bytes 82787 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-630
+CAND0158 LC rows=660 oldest=2024-04-02 pre=0
+CAND0158 LC page 22 status 200 bytes 82795 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-660
+CAND0158 LC rows=690 oldest=2024-02-16 pre=0
+CAND0158 LC page 23 status 200 bytes 82782 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-690
+CAND0158 LC rows=720 oldest=2024-01-05 pre=0
+CAND0158 LC page 24 status 200 bytes 82779 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-720
+CAND0158 LC rows=750 oldest=2023-11-21 pre=0
+CAND0158 LC page 25 status 200 bytes 82786 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-750
+CAND0158 LC rows=780 oldest=2023-10-10 pre=0
+CAND0158 LC page 26 status 200 bytes 82795 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-780
+CAND0158 LC rows=810 oldest=2023-08-29 pre=0
+CAND0158 LC page 27 status 200 bytes 82793 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-810
+CAND0158 LC rows=840 oldest=2023-07-17 pre=0
+CAND0158 LC page 28 status 200 bytes 82797 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-840
+CAND0158 LC rows=870 oldest=2023-06-05 pre=0
+CAND0158 LC page 29 status 200 bytes 82813 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-870
+CAND0158 LC rows=900 oldest=2023-04-19 pre=0
+CAND0158 LC page 30 status 200 bytes 82803 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-900
+CAND0158 LC rows=930 oldest=2023-03-06 pre=0
+CAND0158 LC page 31 status 200 bytes 82803 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-930
+CAND0158 LC rows=960 oldest=2023-01-23 pre=0
+CAND0158 LC page 32 status 200 bytes 82811 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-960
+CAND0158 LC rows=990 oldest=2022-12-07 pre=0
+CAND0158 LC page 33 status 200 bytes 82799 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-990
+CAND0158 LC rows=1020 oldest=2022-10-26 pre=0
+CAND0158 LC page 34 status 200 bytes 82815 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1020
+CAND0158 LC rows=1050 oldest=2022-09-13 pre=0
+CAND0158 LC page 35 status 200 bytes 82801 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1050
+CAND0158 LC rows=1080 oldest=2022-08-01 pre=0
+CAND0158 LC page 36 status 200 bytes 82803 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1080
+CAND0158 LC rows=1110 oldest=2022-06-20 pre=0
+CAND0158 LC page 37 status 200 bytes 82849 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1110
+CAND0158 LC rows=1140 oldest=2022-05-05 pre=19
+CAND0158 LC page 38 status 200 bytes 82854 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1140
+CAND0158 LC rows=1170 oldest=2022-03-21 pre=49
+CAND0158 LC page 39 status 200 bytes 82847 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1170
+CAND0158 LC rows=1200 oldest=2022-02-07 pre=79
+CAND0158 LC page 40 status 200 bytes 82831 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1200
+CAND0158 LC rows=1230 oldest=2021-12-22 pre=109
+CAND0158 LC page 41 status 200 bytes 82825 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1230
+CAND0158 LC rows=1260 oldest=2021-11-10 pre=139
+CAND0158 LC page 42 status 200 bytes 82837 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1260
+CAND0158 LC rows=1290 oldest=2021-09-29 pre=169
+CAND0158 LC page 43 status 200 bytes 82843 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1290
+CAND0158 LC rows=1320 oldest=2021-08-17 pre=199
+CAND0158 LC page 44 status 200 bytes 82833 url https://www.livecharts.co.uk/share_prices/historic-data-CNE-start-1320
+CAND0158 LC rows=1350 oldest=2021-07-06 pre=229
+CAND0158 BEST LiveCharts pre=229 filled=YES
+=== CAND0191 TPG TP Group plc ===
+CAND0191 LC page 0 status 200 bytes 82647 url https://www.livecharts.co.uk/share_prices/historic-data-TPG
+CAND0191 LC rows=30 oldest=2022-12-13 pre=0
+CAND0191 LC page 1 status 200 bytes 82716 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-30
+CAND0191 LC rows=60 oldest=2022-11-01 pre=0
+CAND0191 LC page 2 status 200 bytes 82672 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-60
+CAND0191 LC rows=90 oldest=2022-09-16 pre=29
+CAND0191 LC page 3 status 200 bytes 82660 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-90
+CAND0191 LC rows=120 oldest=2022-08-04 pre=59
+CAND0191 LC page 4 status 200 bytes 82487 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-120
+CAND0191 LC rows=150 oldest=2022-06-23 pre=89
+CAND0191 LC page 5 status 200 bytes 82492 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-150
+CAND0191 LC rows=180 oldest=2022-05-10 pre=119
+CAND0191 LC page 6 status 200 bytes 82495 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-180
+CAND0191 LC rows=210 oldest=2022-03-24 pre=149
+CAND0191 LC page 7 status 200 bytes 82493 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-210
+CAND0191 LC rows=240 oldest=2022-02-10 pre=179
+CAND0191 LC page 8 status 200 bytes 82496 url https://www.livecharts.co.uk/share_prices/historic-data-TPG-start-240
+CAND0191 LC rows=270 oldest=2021-12-29 pre=209
+CAND0191 BEST LiveCharts pre=209 filled=YES
+=== CAND0200 LOAD Crestchic plc ===
+CAND0200 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-LOAD
+CAND0200 LC ticker mismatch ''
+CAND0200 Yahoo empty for LOAD.L
+CAND0200 FAILED all providers
+=== CAND0206 BUMP Seraphine Group plc ===
+CAND0206 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-BUMP
+CAND0206 LC ticker mismatch ''
+CAND0206 Yahoo empty for BUMP.L
+CAND0206 FAILED all providers
+=== CAND0220 MLI Industrials REIT Limited ===
+CAND0220 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-MLI
+CAND0220 LC ticker mismatch ''
+CAND0220 Yahoo empty for MLI.L
+CAND0220 FAILED all providers
+=== CAND0230 SMV Smoove plc ===
+CAND0230 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-SMV
+CAND0230 LC ticker mismatch ''
+CAND0230 Yahoo empty for SMV.L
+CAND0230 FAILED all providers
+=== CAND0236 CTPT CT Property Trust Limited ===
+CAND0236 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-CTPT
+CAND0236 LC ticker mismatch ''
+CAND0236 Yahoo empty for CTPT.L
+CAND0236 FAILED all providers
+=== CAND0239 FA. FireAngel Safety Technology Group plc ===
+CAND0239 LC page 0 status 200 bytes 79263 url https://www.livecharts.co.uk/share_prices/historic-data-FA.
+CAND0239 Yahoo empty for FA.L
+CAND0239 FAILED all providers
+=== CAND0255 DX DX (Group) plc ===
+CAND0255 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-DX
+CAND0255 LC ticker mismatch ''
+CAND0255 Yahoo empty for DX.L
+CAND0255 FAILED all providers
+=== CAND0263 TMTA TMT Acquisition plc ===
+CAND0263 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-TMTA
+CAND0263 LC ticker mismatch ''
+CAND0263 Yahoo empty for TMTA.L
+CAND0263 FAILED all providers
+=== CAND0276 MMAG MusicMagpie plc ===
+CAND0276 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-MMAG
+CAND0276 LC ticker mismatch ''
+CAND0276 Yahoo empty for MMAG.L
+CAND0276 FAILED all providers
+=== CAND0279 FWD Forward Partners Group plc ===
+CAND0279 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-FWD
+CAND0279 LC ticker mismatch ''
+CAND0279 Yahoo empty for FWD.L
+CAND0279 FAILED all providers
+=== CAND0289 API abrdn Property Income Trust Limited ===
+CAND0289 LC page 0 status 200 bytes 82645 url https://www.livecharts.co.uk/share_prices/historic-data-API
+CAND0289 LC rows=30 oldest=2026-09-28 pre=0
+CAND0289 LC page 1 status 200 bytes 82687 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-30
+CAND0289 LC rows=60 oldest=2026-08-14 pre=0
+CAND0289 LC page 2 status 200 bytes 82680 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-60
+CAND0289 LC rows=90 oldest=2026-07-03 pre=0
+CAND0289 LC page 3 status 200 bytes 82696 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-90
+CAND0289 LC rows=120 oldest=2026-05-21 pre=0
+CAND0289 LC page 4 status 200 bytes 82509 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-120
+CAND0289 LC rows=150 oldest=2026-04-08 pre=0
+CAND0289 LC page 5 status 200 bytes 82517 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-150
+CAND0289 LC rows=180 oldest=2026-02-23 pre=0
+CAND0289 LC page 6 status 200 bytes 82518 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-180
+CAND0289 LC rows=210 oldest=2026-01-12 pre=0
+CAND0289 LC page 7 status 200 bytes 82521 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-210
+CAND0289 LC rows=240 oldest=2025-11-26 pre=0
+CAND0289 LC page 8 status 200 bytes 82548 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-240
+CAND0289 LC rows=270 oldest=2025-10-15 pre=0
+CAND0289 LC page 9 status 200 bytes 82538 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-270
+CAND0289 LC rows=300 oldest=2025-09-03 pre=0
+CAND0289 LC page 10 status 200 bytes 82509 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-300
+CAND0289 LC rows=330 oldest=2025-07-22 pre=0
+CAND0289 LC page 11 status 200 bytes 82530 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-330
+CAND0289 LC rows=360 oldest=2025-06-10 pre=0
+CAND0289 LC page 12 status 200 bytes 82528 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-360
+CAND0289 LC rows=390 oldest=2025-04-25 pre=0
+CAND0289 LC page 13 status 200 bytes 82531 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-390
+CAND0289 LC rows=420 oldest=2025-03-12 pre=0
+CAND0289 LC page 14 status 200 bytes 82525 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-420
+CAND0289 LC rows=450 oldest=2025-01-29 pre=0
+CAND0289 LC page 15 status 200 bytes 82571 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-450
+CAND0289 LC rows=480 oldest=2024-12-13 pre=0
+CAND0289 LC page 16 status 200 bytes 82672 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-480
+CAND0289 LC rows=510 oldest=2024-11-01 pre=0
+CAND0289 LC page 17 status 200 bytes 82677 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-510
+CAND0289 LC rows=540 oldest=2024-09-20 pre=0
+CAND0289 LC page 18 status 200 bytes 82656 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-540
+CAND0289 LC rows=570 oldest=2024-08-08 pre=0
+CAND0289 LC page 19 status 200 bytes 82648 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-570
+CAND0289 LC rows=600 oldest=2024-06-27 pre=0
+CAND0289 LC page 20 status 200 bytes 82674 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-600
+CAND0289 LC rows=630 oldest=2024-05-15 pre=0
+CAND0289 LC page 21 status 200 bytes 82663 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-630
+CAND0289 LC rows=660 oldest=2024-04-02 pre=0
+CAND0289 LC page 22 status 200 bytes 82664 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-660
+CAND0289 LC rows=690 oldest=2024-02-16 pre=0
+CAND0289 LC page 23 status 200 bytes 82653 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-690
+CAND0289 LC rows=720 oldest=2024-01-05 pre=10
+CAND0289 LC page 24 status 200 bytes 82634 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-720
+CAND0289 LC rows=750 oldest=2023-11-21 pre=40
+CAND0289 LC page 25 status 200 bytes 82634 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-750
+CAND0289 LC rows=780 oldest=2023-10-10 pre=70
+CAND0289 LC page 26 status 200 bytes 82628 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-780
+CAND0289 LC rows=810 oldest=2023-08-29 pre=100
+CAND0289 LC page 27 status 200 bytes 82639 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-810
+CAND0289 LC rows=840 oldest=2023-07-18 pre=130
+CAND0289 LC page 28 status 200 bytes 82632 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-840
+CAND0289 LC rows=870 oldest=2023-06-06 pre=160
+CAND0289 LC page 29 status 200 bytes 82650 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-870
+CAND0289 LC rows=900 oldest=2023-04-21 pre=190
+CAND0289 LC page 30 status 200 bytes 82646 url https://www.livecharts.co.uk/share_prices/historic-data-API-start-900
+CAND0289 LC rows=930 oldest=2023-03-08 pre=220
+CAND0289 BEST LiveCharts pre=220 filled=YES
+=== CAND0311 BCPT Balanced Commercial Property Trust Ltd ===
+CAND0311 LC page 0 status 200 bytes 83266 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT
+CAND0311 LC rows=30 oldest=2024-10-07 pre=0
+CAND0311 LC page 1 status 200 bytes 83304 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-30
+CAND0311 LC rows=60 oldest=2024-08-23 pre=0
+CAND0311 LC page 2 status 200 bytes 83276 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-60
+CAND0311 LC rows=90 oldest=2024-07-12 pre=0
+CAND0311 LC page 3 status 200 bytes 83283 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-90
+CAND0311 LC rows=120 oldest=2024-05-31 pre=0
+CAND0311 LC page 4 status 200 bytes 83105 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-120
+CAND0311 LC rows=150 oldest=2024-04-17 pre=0
+CAND0311 LC page 5 status 200 bytes 83103 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-150
+CAND0311 LC rows=180 oldest=2024-03-04 pre=28
+CAND0311 LC page 6 status 200 bytes 83111 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-180
+CAND0311 LC rows=210 oldest=2024-01-22 pre=58
+CAND0311 LC page 7 status 200 bytes 83097 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-210
+CAND0311 LC rows=240 oldest=2023-12-06 pre=88
+CAND0311 LC page 8 status 200 bytes 83101 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-240
+CAND0311 LC rows=270 oldest=2023-10-25 pre=118
+CAND0311 LC page 9 status 200 bytes 83095 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-270
+CAND0311 LC rows=300 oldest=2023-09-13 pre=148
+CAND0311 LC page 10 status 200 bytes 83087 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-300
+CAND0311 LC rows=330 oldest=2023-08-01 pre=178
+CAND0311 LC page 11 status 200 bytes 83099 url https://www.livecharts.co.uk/share_prices/historic-data-BCPT-start-330
+CAND0311 LC rows=360 oldest=2023-06-20 pre=208
+CAND0311 BEST LiveCharts pre=208 filled=YES
+=== CAND0317 DARK Darktrace plc ===
+CAND0317 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-DARK
+CAND0317 LC ticker mismatch ''
+CAND0317 Yahoo empty for DARK.L
+CAND0317 FAILED all providers
+=== CAND0328 FSF Foresight Sustainable Forestry Company plc ===
+CAND0328 LC page 0 status 200 bytes 83045 url https://www.livecharts.co.uk/share_prices/historic-data-FSF
+CAND0328 LC rows=30 oldest=2024-06-19 pre=0
+CAND0328 LC page 1 status 200 bytes 83098 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-30
+CAND0328 LC rows=60 oldest=2024-05-07 pre=15
+CAND0328 LC page 2 status 200 bytes 83092 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-60
+CAND0328 LC rows=90 oldest=2024-03-21 pre=45
+CAND0328 LC page 3 status 200 bytes 83100 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-90
+CAND0328 LC rows=120 oldest=2024-02-08 pre=75
+CAND0328 LC page 4 status 200 bytes 82911 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-120
+CAND0328 LC rows=150 oldest=2023-12-27 pre=105
+CAND0328 LC page 5 status 200 bytes 82916 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-150
+CAND0328 LC rows=180 oldest=2023-11-13 pre=135
+CAND0328 LC page 6 status 200 bytes 82899 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-180
+CAND0328 LC rows=210 oldest=2023-10-02 pre=165
+CAND0328 LC page 7 status 200 bytes 82904 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-210
+CAND0328 LC rows=240 oldest=2023-08-18 pre=195
+CAND0328 LC page 8 status 200 bytes 82981 url https://www.livecharts.co.uk/share_prices/historic-data-FSF-start-240
+CAND0328 LC rows=270 oldest=2023-07-07 pre=225
+CAND0328 BEST LiveCharts pre=225 filled=YES
+=== CAND0370 IUG Intelligent Ultrasound Group plc ===
+CAND0370 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-IUG
+CAND0370 LC ticker mismatch ''
+CAND0370 Yahoo empty for IUG.L
+CAND0370 FAILED all providers
+=== CAND0377 DWL Dowlais Group plc ===
+CAND0377 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-DWL
+CAND0377 LC ticker mismatch ''
+CAND0377 Yahoo empty for DWL.L
+CAND0377 FAILED all providers
+=== CAND0384 CRT Care REIT plc ===
+CAND0384 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-CRT
+CAND0384 LC ticker mismatch ''
+CAND0384 Yahoo empty for CRT.L
+CAND0384 FAILED all providers
+=== CAND0388 HEIT Harmony Energy Income Trust plc ===
+CAND0388 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-HEIT
+CAND0388 LC ticker mismatch ''
+CAND0388 Yahoo empty for HEIT.L
+CAND0388 FAILED all providers
+=== CAND0393 HCFT Highcroft Investments Plc ===
+CAND0393 LC page 0 status 200 bytes 83012 url https://www.livecharts.co.uk/share_prices/historic-data-HCFT
+CAND0393 LC rows=30 oldest=2024-01-09 pre=30
+CAND0393 LC page 1 status 200 bytes 82984 url https://www.livecharts.co.uk/share_prices/historic-data-HCFT-start-30
+CAND0393 LC rows=60 oldest=2023-11-23 pre=60
+CAND0393 Yahoo empty for HCFT.L
+CAND0393 BEST LiveCharts pre=60 filled=PARTIAL
+=== CAND0394 AWE Alphawave IP Group plc ===
+CAND0394 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-AWE
+CAND0394 LC ticker mismatch ''
+CAND0394 Yahoo empty for AWE.L
+CAND0394 FAILED all providers
+=== CAND0402 PODP Pod Point Group Holdings plc ===
+CAND0402 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-PODP
+CAND0402 LC ticker mismatch ''
+CAND0402 Yahoo empty for PODP.L
+CAND0402 FAILED all providers
+=== CAND0403 ROO Deliveroo plc ===
+CAND0403 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-ROO
+CAND0403 LC ticker mismatch ''
+CAND0403 Yahoo empty for ROO.L
+CAND0403 FAILED all providers
+=== CAND0406 ALPH Alpha Group International plc ===
+CAND0406 LC page 0 status 200 bytes 83385 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH
+CAND0406 LC rows=30 oldest=2025-09-22 pre=0
+CAND0406 LC page 1 status 200 bytes 83442 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-30
+CAND0406 LC rows=60 oldest=2025-08-08 pre=0
+CAND0406 LC page 2 status 200 bytes 83438 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-60
+CAND0406 LC rows=90 oldest=2025-06-27 pre=0
+CAND0406 LC page 3 status 200 bytes 83421 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-90
+CAND0406 LC rows=120 oldest=2025-05-15 pre=0
+CAND0406 LC page 4 status 200 bytes 83236 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-120
+CAND0406 LC rows=150 oldest=2025-03-31 pre=23
+CAND0406 LC page 5 status 200 bytes 83238 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-150
+CAND0406 LC rows=180 oldest=2025-02-17 pre=53
+CAND0406 LC page 6 status 200 bytes 83232 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-180
+CAND0406 LC rows=210 oldest=2025-01-06 pre=83
+CAND0406 LC page 7 status 200 bytes 83218 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-210
+CAND0406 LC rows=240 oldest=2024-11-20 pre=113
+CAND0406 LC page 8 status 200 bytes 83231 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-240
+CAND0406 LC rows=270 oldest=2024-10-09 pre=143
+CAND0406 LC page 9 status 200 bytes 83234 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-270
+CAND0406 LC rows=300 oldest=2024-08-28 pre=173
+CAND0406 LC page 10 status 200 bytes 83230 url https://www.livecharts.co.uk/share_prices/historic-data-ALPH-start-300
+CAND0406 LC rows=330 oldest=2024-07-16 pre=203
+CAND0406 BEST LiveCharts pre=203 filled=YES
+=== CAND0408 FDP FD Technologies plc ===
+CAND0408 LC page 0 status 200 bytes 83223 url https://www.livecharts.co.uk/share_prices/historic-data-FDP
+CAND0408 LC rows=30 oldest=2025-06-10 pre=0
+CAND0408 LC page 1 status 200 bytes 83265 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-30
+CAND0408 LC rows=60 oldest=2025-04-25 pre=7
+CAND0408 LC page 2 status 200 bytes 83264 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-60
+CAND0408 LC rows=90 oldest=2025-03-12 pre=37
+CAND0408 LC page 3 status 200 bytes 83266 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-90
+CAND0408 LC rows=120 oldest=2025-01-29 pre=67
+CAND0408 LC page 4 status 200 bytes 83073 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-120
+CAND0408 LC rows=150 oldest=2024-12-13 pre=97
+CAND0408 LC page 5 status 200 bytes 83081 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-150
+CAND0408 LC rows=180 oldest=2024-11-01 pre=127
+CAND0408 LC page 6 status 200 bytes 83079 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-180
+CAND0408 LC rows=210 oldest=2024-09-20 pre=157
+CAND0408 LC page 7 status 200 bytes 83076 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-210
+CAND0408 LC rows=240 oldest=2024-08-08 pre=187
+CAND0408 LC page 8 status 200 bytes 83080 url https://www.livecharts.co.uk/share_prices/historic-data-FDP-start-240
+CAND0408 LC rows=270 oldest=2024-06-27 pre=217
+CAND0408 BEST LiveCharts pre=217 filled=YES
+=== CAND0410 KINO Kinovo plc ===
+CAND0410 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-KINO
+CAND0410 LC ticker mismatch ''
+CAND0410 Yahoo empty for KINO.L
+CAND0410 FAILED all providers
+=== CAND0411 HAT H&T Group plc ===
+CAND0411 LC page 0 status 200 bytes 82877 url https://www.livecharts.co.uk/share_prices/historic-data-HAT
+CAND0411 LC rows=30 oldest=2025-07-04 pre=0
+CAND0411 LC page 1 status 200 bytes 82932 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-30
+CAND0411 LC rows=60 oldest=2025-05-22 pre=0
+CAND0411 LC page 2 status 200 bytes 82926 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-60
+CAND0411 LC rows=90 oldest=2025-04-07 pre=24
+CAND0411 LC page 3 status 200 bytes 82914 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-90
+CAND0411 LC rows=120 oldest=2025-02-24 pre=54
+CAND0411 LC page 4 status 200 bytes 82726 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-120
+CAND0411 LC rows=150 oldest=2025-01-13 pre=84
+CAND0411 LC page 5 status 200 bytes 82717 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-150
+CAND0411 LC rows=180 oldest=2024-11-27 pre=114
+CAND0411 LC page 6 status 200 bytes 82718 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-180
+CAND0411 LC rows=210 oldest=2024-10-16 pre=144
+CAND0411 LC page 7 status 200 bytes 82723 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-210
+CAND0411 LC rows=240 oldest=2024-09-04 pre=174
+CAND0411 LC page 8 status 200 bytes 82720 url https://www.livecharts.co.uk/share_prices/historic-data-HAT-start-240
+CAND0411 LC rows=270 oldest=2024-07-23 pre=204
+CAND0411 BEST LiveCharts pre=204 filled=YES
+=== CAND0423 DORE Downing Renewables & Infrastructure Trust plc ===
+CAND0423 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-DORE
+CAND0423 LC ticker mismatch ''
+CAND0423 Yahoo empty for DORE.L
+CAND0423 FAILED all providers
+=== CAND0437 PHLL Petershill Partners plc ===
+CAND0437 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-PHLL
+CAND0437 LC ticker mismatch ''
+CAND0437 Yahoo empty for PHLL.L
+CAND0437 FAILED all providers
+=== CAND0440 CEG Challenger Energy Group plc ===
+CAND0440 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-CEG
+CAND0440 LC ticker mismatch ''
+CAND0440 Yahoo empty for CEG.L
+CAND0440 FAILED all providers
+=== CAND0442 SPEC Inspecs Group plc ===
+CAND0442 LC page 0 status 200 bytes 82787 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC
+CAND0442 LC rows=30 oldest=2026-09-28 pre=0
+CAND0442 LC page 1 status 200 bytes 82832 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-30
+CAND0442 LC rows=60 oldest=2026-08-14 pre=0
+CAND0442 LC page 2 status 200 bytes 82822 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-60
+CAND0442 LC rows=90 oldest=2026-07-03 pre=0
+CAND0442 LC page 3 status 200 bytes 82841 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-90
+CAND0442 LC rows=120 oldest=2026-05-21 pre=0
+CAND0442 LC page 4 status 200 bytes 82671 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-120
+CAND0442 LC rows=150 oldest=2026-04-08 pre=0
+CAND0442 LC page 5 status 200 bytes 82701 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-150
+CAND0442 LC rows=180 oldest=2026-02-23 pre=0
+CAND0442 LC page 6 status 200 bytes 82701 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-180
+CAND0442 LC rows=210 oldest=2026-01-12 pre=0
+CAND0442 LC page 7 status 200 bytes 82713 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-210
+CAND0442 LC rows=240 oldest=2025-11-26 pre=0
+CAND0442 LC page 8 status 200 bytes 82718 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-240
+CAND0442 LC rows=270 oldest=2025-10-15 pre=6
+CAND0442 LC page 9 status 200 bytes 82691 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-270
+CAND0442 LC rows=300 oldest=2025-09-03 pre=36
+CAND0442 LC page 10 status 200 bytes 82689 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-300
+CAND0442 LC rows=330 oldest=2025-07-22 pre=66
+CAND0442 LC page 11 status 200 bytes 82692 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-330
+CAND0442 LC rows=360 oldest=2025-06-10 pre=96
+CAND0442 LC page 12 status 200 bytes 82708 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-360
+CAND0442 LC rows=390 oldest=2025-04-25 pre=126
+CAND0442 LC page 13 status 200 bytes 82704 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-390
+CAND0442 LC rows=420 oldest=2025-03-12 pre=156
+CAND0442 LC page 14 status 200 bytes 82717 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-420
+CAND0442 LC rows=450 oldest=2025-01-29 pre=186
+CAND0442 LC page 15 status 200 bytes 82695 url https://www.livecharts.co.uk/share_prices/historic-data-SPEC-start-450
+CAND0442 LC rows=480 oldest=2024-12-13 pre=216
+CAND0442 BEST LiveCharts pre=216 filled=YES
+=== CAND0462 KITW Kitwave Group plc ===
+CAND0462 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-KITW
+CAND0462 LC ticker mismatch ''
+CAND0462 Yahoo empty for KITW.L
+CAND0462 FAILED all providers
+=== CAND0464 LABS Life Science REIT plc ===
+CAND0464 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-LABS
+CAND0464 LC ticker mismatch ''
+CAND0464 Yahoo empty for LABS.L
+CAND0464 FAILED all providers
+=== CAND0466 CABP CAB Payments Holdings plc ===
+CAND0466 LC page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-CABP
+CAND0466 LC ticker mismatch ''
+CAND0466 Stooq rows=847
+CAND0466 BEST Stooq pre=652 filled=YES
+DONE_GAPS gaps=39 filled_or_partial=15 combined_>=150=263/289 combined_>=200=263/289 still_short=26
