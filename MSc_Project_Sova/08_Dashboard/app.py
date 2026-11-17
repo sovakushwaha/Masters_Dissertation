@@ -1,7 +1,8 @@
 """Local dissertation dashboard for the saved exploratory takeover results.
 
-The page reads the Task 17 and Task 18 outputs. It does not refit models,
-rerun the Welch test, or download market data.
+The page reads the saved model and Welch outputs. It does not refit models,
+rerun the Welch test, or download market data. The limitations note also
+reads the saved earlier-window and sensitivity summaries.
 """
 
 from __future__ import annotations
@@ -16,6 +17,12 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "06_Results" / "Exploratory_Model_01"
 EVAL_DIR = ROOT / "06_Results" / "Exploratory_Evaluation_02"
+
+FOLLOW_UP_FILES = {
+    "paired": ROOT / "06_Results" / "Matched_Controls_Experiment_01" / "paired_event_control_comparison.csv",
+    "overlap": ROOT / "06_Results" / "Matched_Controls_Experiment_01" / "control_window_overlap.csv",
+    "sensitivity": ROOT / "06_Results" / "Sensitivity_Analysis_01" / "sensitivity_comparison_summary.csv",
+}
 
 REQUIRED_FILES = {
     "manifest": MODEL_DIR / "exploratory_input_manifest.csv",
@@ -488,6 +495,69 @@ def render_explanation(context: pd.DataFrame, candidate_id: str) -> None:
     st.caption("The usual range is the company's own training 5th to 95th percentile. A value outside that range is unusual for this company. It is not, by itself, an anomaly flag.")
 
 
+def _saved_count(frame: pd.DataFrame, population: str, scenario: str, column: str) -> int | None:
+    row = frame[(frame["population"] == population) & (frame["scenario"] == scenario)]
+    if row.empty or column not in row.columns or pd.isna(row.iloc[0][column]):
+        return None
+    return int(float(row.iloc[0][column]))
+
+
+def follow_up_lines() -> list[str]:
+    """Short status from the saved later checks. Nothing is refitted."""
+    missing = [path.name for path in FOLLOW_UP_FILES.values() if not path.is_file()]
+    if missing:
+        return [
+            "The saved earlier-window or sensitivity files are not in the expected folders, "
+            "so those checks are not summarised here."
+        ]
+    try:
+        paired = pd.read_csv(FOLLOW_UP_FILES["paired"])
+        overlap = pd.read_csv(FOLLOW_UP_FILES["overlap"])
+        sensitivity = pd.read_csv(FOLLOW_UP_FILES["sensitivity"])
+        pairs = len(paired)
+        forest_takeover = int((paired["event_price_volume_flag"] == "YES").sum())
+        forest_earlier = int((paired["control_price_volume_flag"] == "YES").sum())
+        welch_takeover = int((paired["event_welch_flag"] == "YES").sum())
+        welch_earlier = int((paired["control_welch_flag"] == "YES").sum())
+        blocks_overlap = set(overlap["fully_non_overlapping_blocks"].astype(str)) == {"NO"}
+        baseline = _saved_count(sensitivity, "TAKEOVER_177", "BASELINE", "n_events_flagged")
+        training_100 = _saved_count(sensitivity, "TAKEOVER_177", "TRAINING_100", "n_events_flagged")
+        contamination = _saved_count(sensitivity, "TAKEOVER_177", "CONTAMINATION_0_10", "n_events_flagged")
+        paired_loose = sensitivity[
+            (sensitivity["row_type"] == "PAIRED_157") & (sensitivity["scenario"] == "CONTAMINATION_0_10")
+        ]
+    except (KeyError, ValueError, TypeError):
+        return [
+            "The saved earlier-window or sensitivity files could not be read in the expected form, "
+            "so those checks are not summarised here."
+        ]
+    overlap_text = (
+        "None of the saved pairs has two fully separate blocks: the earlier evaluation days sit inside the takeover training window."
+        if blocks_overlap
+        else "Read the saved overlap file before treating the earlier windows as separate."
+    )
+    lines = [
+        (
+            f"An earlier historical comparison has been run for {pairs:,} provisional pairs. "
+            f"The price-and-volume forest flagged {forest_takeover:,} takeover windows and {forest_earlier:,} earlier windows. "
+            f"The Welch test flagged {welch_takeover:,} and {welch_earlier:,}. "
+            "These earlier windows are the same company's past. They are not verified non-events. "
+            f"{overlap_text}"
+        )
+    ]
+    if None not in (baseline, training_100, contamination) and not paired_loose.empty:
+        loose_takeover = int(float(paired_loose.iloc[0]["takeover_flagged"]))
+        loose_earlier = int(float(paired_loose.iloc[0]["earlier_flagged"]))
+        lines.append(
+            "Two sensitivity checks have also been saved. "
+            f"Shortening training from 120 to 100 sessions changed the 177-event forest count from {baseline:,} to {training_100:,}. "
+            f"Raising contamination from 0.05 to 0.10 changed it from {baseline:,} to {contamination:,}, "
+            f"and on the paired cases that looser setting flagged {loose_takeover:,} takeover windows and {loose_earlier:,} earlier windows. "
+            "The result depends on the setting that was tested. A larger number of flags does not mean better detection."
+        )
+    return lines
+
+
 def render_technical(tables: dict[str, pd.DataFrame], candidate_id: str, day0, price_only_flags: int, queue_count: int, modelled: int) -> None:
     st.header("Technical details")
     scores = tables["scores"]
@@ -587,16 +657,15 @@ def render_technical(tables: dict[str, pd.DataFrame], candidate_id: str, day0, p
             )
 
     with st.expander("Limitations"):
-        st.markdown(
-            f"""
-- Provider-reported volume has not been shown to be a share count.
-- {modelled:,} events were modelled. The manifest contains {queue_count:,} queue cases. The final sample is not yet locked.
-- The market benchmark has not been finalised, so market-adjusted return is not shown.
-- Matched non-event evaluation is not complete.
-- Sensitivity testing is still pending.
-- A flagged pattern is an unusual statistical result. It is not evidence of insider dealing.
-            """
-        )
+        bullets = [
+            "Isolation Forest marks a session as statistically unusual. The Welch test checks whether average provider-reported volume rose. A flag is not insider dealing, and a larger number of flags does not mean better detection.",
+            "Provider-reported volume has not been verified as shares traded. The price unit and any historical price adjustment have not been confirmed.",
+            "Market-adjusted return was not calculated, because no market benchmark was added.",
+            f"{modelled:,} events were modelled. The manifest contains {queue_count:,} queue cases. The final sample is not yet locked.",
+            *follow_up_lines(),
+            "This page is an exploratory display of saved results. It is not a regulatory insider-dealing tool.",
+        ]
+        st.markdown("\n".join(f"- {item}" for item in bullets))
 
 
 def render_identity_and_charts(event, manifest_row, features, source_file, flagged_dates) -> None:
