@@ -12,6 +12,7 @@ No prices are downloaded and no source file is edited.
 from __future__ import annotations
 
 import csv
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -22,6 +23,14 @@ from scipy import stats
 from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_benchmark_support import (  # noqa: E402
+    MAIN_FEATURES,
+    apply_market_adjusted_column,
+    load_benchmark_returns,
+    load_listing_segments,
+    training_event_market_adjusted_complete,
+)
 QUEUE_PATH = ROOT / "04_Clean_Data" / "Market_Data_Eligibility" / "provisional_london_market_data_queue.csv"
 QC_PATH = ROOT / "04_Clean_Data" / "Market_Data" / "Quality_Audit" / "market_data_quality_register.csv"
 WINDOW_PATH = ROOT / "04_Clean_Data" / "Market_Data" / "Quality_Audit" / "event_window_readiness.csv"
@@ -86,6 +95,8 @@ PRICE_FEATURES = [
     "rolling_volatility",
 ]
 VOLUME_FEATURES = ["relative_volume", "log1p_reported_volume"]
+# Main model: existing six features plus market-adjusted return.
+PRICE_VOLUME_MARKET_FEATURES = list(MAIN_FEATURES)
 
 
 def read_dicts(path: Path) -> list[dict]:
@@ -292,6 +303,8 @@ def main() -> None:
     queue = read_dicts(QUEUE_PATH)
     qc = {row["candidate_id"]: row for row in read_dicts(QC_PATH)}
     windows = {row["candidate_id"]: row for row in read_dicts(WINDOW_PATH)}
+    listing = load_listing_segments()
+    benchmark_returns = load_benchmark_returns()
     if len(queue) != 289 or len({row["candidate_id"] for row in queue}) != 289:
         raise SystemExit("The queue does not contain 289 unique candidate IDs.")
 
@@ -319,6 +332,9 @@ def main() -> None:
             "price_model_included": "NO",
             "volume_model_included": "NO",
             "welch_included": "NO",
+            "listing_segment": listing.get(candidate_id, {}).get("listing_segment", ""),
+            "benchmark_ticker": listing.get(candidate_id, {}).get("benchmark_ticker", ""),
+            "market_adjusted_model_ready": "",
             "hold_reason": "",
             "notes": "",
         }
@@ -466,6 +482,17 @@ def main() -> None:
                 "source_file": quality["processed_source_path"],
             })
         frame = pd.DataFrame(feature_rows)
+        if candidate_id not in listing:
+            record["price_data_status"] = "LISTING_SEGMENT_MISSING"
+            record["volume_data_status"] = "NOT_ASSESSED"
+            record["hold_reason"] = "LISTING_SEGMENT_MISSING"
+            manifest.append(record)
+            continue
+        frame = apply_market_adjusted_column(
+            frame,
+            listing[candidate_id]["benchmark_ticker"],
+            benchmark_returns,
+        )
         model_frame = frame[frame["period"].isin(["TRAINING", "EVENT"])]
         price_ready = np.isfinite(model_frame[PRICE_FEATURES].to_numpy(dtype=float)).all()
         if not price_ready or (frame["trading_date"] >= frame["verified_day0"]).any():
@@ -476,6 +503,11 @@ def main() -> None:
             continue
         record["price_data_status"] = "USABLE_FOR_EXPLORATORY_PRICE_MODEL"
         record["price_model_included"] = "YES"
+        record["listing_segment"] = listing[candidate_id]["listing_segment"]
+        record["benchmark_ticker"] = listing[candidate_id]["benchmark_ticker"]
+        record["market_adjusted_model_ready"] = (
+            "YES" if training_event_market_adjusted_complete(frame) else "NO"
+        )
         analytical_volumes = frame.loc[frame["period"].isin(["TRAINING", "REFERENCE", "EVENT"]), "reported_volume"]
         fractional = bool((np.abs(analytical_volumes - np.round(analytical_volumes)) > 1e-6).any())
         volume_ready = np.isfinite(model_frame[VOLUME_FEATURES].to_numpy(dtype=float)).all()
@@ -530,7 +562,15 @@ def main() -> None:
         company = frame["company"].iloc[0]
         variants = [("PRICE_ONLY", PRICE_FEATURES)]
         if candidate_id in set(volume_ids):
-            variants.append(("PRICE_AND_VOLUME_PROXY", PRICE_FEATURES + VOLUME_FEATURES))
+            # Seventh feature is market-adjusted return. Skip clearly when blanks remain.
+            if training_event_market_adjusted_complete(frame):
+                variants.append(("PRICE_AND_VOLUME_PROXY", PRICE_VOLUME_MARKET_FEATURES))
+            else:
+                failures.append({
+                    "candidate_id": candidate_id,
+                    "model_variant": "PRICE_AND_VOLUME_PROXY",
+                    "reason": "MISSING_BENCHMARK_INDEX_RETURN_ON_TRAINING_OR_EVENT_DAY",
+                })
         for variant, columns in variants:
             try:
                 model, scores, flags = fit_forest(frame, columns)
@@ -578,6 +618,8 @@ def main() -> None:
                 "contamination": CONTAMINATION,
                 "score_orientation": "HIGHER_MEANS_MORE_ANOMALOUS",
                 "volume_status": VOLUME_LABEL if variant == "PRICE_AND_VOLUME_PROXY" else "NOT_USED",
+                "benchmark_ticker": listing.get(candidate_id, {}).get("benchmark_ticker", ""),
+                "features": "|".join(columns),
             })
 
     welch_rows = []
@@ -621,6 +663,7 @@ def main() -> None:
     scores.to_csv(RESULT_DIR / "isolation_forest_daily_scores.csv", index=False)
     summaries.to_csv(RESULT_DIR / "isolation_forest_event_summary.csv", index=False)
     welch.to_csv(RESULT_DIR / "welch_exploratory_results.csv", index=False)
+    pd.DataFrame(failures).to_csv(RESULT_DIR / "model_fit_failures.csv", index=False)
 
     write_figures(features, scores, welch, summaries, price_example, volume_example)
     write_report(manifest_frame, summaries, welch, failures, price_example, volume_example)
@@ -789,7 +832,7 @@ Trading-session positions, not calendar-day offsets:
 
 Daily return is the change in close divided by the previous close. Absolute return is its absolute value. The high-low range is `(High - Low) / Close`. Rolling volatility is the sample standard deviation of the previous 20 daily returns, excluding the current return. Relative volume is the current provider volume divided by the mean of the previous 20 provider volumes, excluding the current day. If that mean is zero or undefined, the feature is left blank. The volume model also uses `log(1 + reported volume)`, because the raw provider numbers are strongly right-skewed. That transformation does not establish the unit.
 
-Market-adjusted return is omitted. No benchmark has been fixed, and no index series was downloaded. This feature set is not the complete final framework.
+Market-adjusted return is company daily return minus the matched index daily return on the same date. AIM events use FTSE AIM All-Share (`^FTAI`). Main Market and Specialist Fund Segment events use FTSE All-Share (`^FTAS`). Missing index closes are left blank and are not filled.
 
 ## D. Isolation Forest
 
@@ -836,10 +879,9 @@ This is a count of agreement between two exploratory flags. It is not accuracy, 
 ## G. Limitations
 
 - LiveCharts volume semantics remain unverified. Volume results are a proxy demonstration.
-- The market benchmark is not selected, so market-adjusted return is absent.
+- Market-adjusted return uses Yahoo Finance index closes. Some AIM events still lack a complete training or evaluation index series and are reported as failed fits rather than dropped quietly.
 - Price unit and corporate-action adjustment are not established for the archive. Cases with a scale break inside the modelling window were held out. That does not prove the retained closes are the exchange's official prices.
 - The sample is provisional. Held cases are not permanently excluded.
-- Matched non-event controls are not included.
 - An anomaly flag is unusual behaviour relative to the same company's earlier 120 sessions. It does not identify the cause, and it is not evidence of insider dealing or information leakage.
 - These results do not answer the research question conclusively.
 
@@ -848,12 +890,11 @@ This is a count of agreement between two exploratory flags. It is not accuracy, 
 Before a final evaluation, the remaining work is narrow:
 
 1. Decide the volume definition, or keep volume results permanently labelled as a proxy.
-2. Fix the market benchmark and add market-adjusted return.
-3. Decide the two capital-reduction cases and the quarantined identity conflicts.
-4. Add matched non-event controls.
-5. Only then consider sensitivity checks on the Isolation Forest settings.
+2. Decide the two capital-reduction cases and the quarantined identity conflicts.
+3. Confirm how AIM index gaps should be treated in the dissertation text.
+4. Update the dissertation Results chapter after the experiments are frozen.
 
-Another general population audit is not the next step. Matched controls, model tuning, a dashboard and the dissertation Results chapter were not started in this run.
+Another general population audit is not the next step.
 
 Illustrative volume chart: {volume_example}, the middle candidate ID among volume-proxy cases.
 """

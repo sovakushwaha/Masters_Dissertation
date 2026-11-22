@@ -10,6 +10,7 @@ matching rule, and it does not edit the takeover results or the price files.
 from __future__ import annotations
 
 import csv
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -20,6 +21,14 @@ from scipy import stats
 from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_benchmark_support import (  # noqa: E402
+    MAIN_FEATURES,
+    apply_market_adjusted_column,
+    load_benchmark_returns,
+    load_listing_segments,
+    training_event_market_adjusted_complete,
+)
 MANIFEST = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_input_manifest.csv"
 FEATURES = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_daily_features.csv"
 SUMMARY = ROOT / "06_Results" / "Exploratory_Model_01" / "isolation_forest_event_summary.csv"
@@ -48,6 +57,7 @@ EVENT = range(-10, 0)
 VOL_LOOKBACK = 20
 PRICE_FEATURES = ["daily_return", "absolute_daily_return", "high_low_range", "rolling_volatility"]
 VOLUME_FEATURES = ["relative_volume", "log1p_reported_volume"]
+PRICE_VOLUME_MARKET_FEATURES = list(MAIN_FEATURES)
 
 UK_HOLIDAYS = {
     "2015-01-01", "2015-04-03", "2015-04-06", "2015-05-04", "2015-05-25",
@@ -524,6 +534,8 @@ def main() -> None:
     event_features = pd.read_csv(FEATURES, dtype=str)
     event_summary = pd.read_csv(SUMMARY, dtype=str)
     event_welch = pd.read_csv(WELCH, dtype=str)
+    listing = load_listing_segments()
+    benchmark_returns = load_benchmark_returns()
     older = older_price_files(eligible_ids)
 
     selection_rows = []
@@ -598,6 +610,20 @@ def main() -> None:
         window_days = calendar[chosen_index - PRIOR_SESSIONS:chosen_index]
         selected_rows = [(LAG_POSITION + offset, item_day, usable[item_day]) for offset, item_day in enumerate(window_days)]
         frame = build_frame(candidate_id, company, day0, anchor, selected_rows)
+        if candidate_id not in listing:
+            selection_rows.append({
+                **base,
+                "selection_status": "SKIPPED",
+                "skip_reason": "LISTING_SEGMENT_MISSING",
+                "control_anchor": anchor.isoformat(),
+                "separation_sessions": separation,
+            })
+            continue
+        frame = apply_market_adjusted_column(
+            frame,
+            listing[candidate_id]["benchmark_ticker"],
+            benchmark_returns,
+        )
         price_ready = np.isfinite(frame.loc[frame["period"].isin(["TRAINING", "EVENT"]), PRICE_FEATURES].to_numpy(dtype=float)).all()
         problem = "" if price_ready else "PRICE_FEATURES_NOT_FINITE"
         if not problem:
@@ -671,10 +697,10 @@ def main() -> None:
         })
 
         variant_results = {}
-        for variant, columns in (
-            ("PRICE_ONLY", PRICE_FEATURES),
-            ("PRICE_AND_VOLUME_PROXY", PRICE_FEATURES + VOLUME_FEATURES),
-        ):
+        variants = [("PRICE_ONLY", PRICE_FEATURES)]
+        if training_event_market_adjusted_complete(frame):
+            variants.append(("PRICE_AND_VOLUME_PROXY", PRICE_VOLUME_MARKET_FEATURES))
+        for variant, columns in variants:
             scores, flags = fit_forest(frame, columns)
             evaluation = frame[frame["period"] == "EVENT"]
             for item, score, flag in zip(evaluation.itertuples(index=False), scores, flags):
@@ -707,18 +733,21 @@ def main() -> None:
         welch_row = welch_values(reference, evaluated)
         if welch_row["welch_status"] != "CALCULATED":
             raise SystemExit(f"{candidate_id} passed the volume screen but the Welch test was not calculated.")
+        pv = variant_results.get("PRICE_AND_VOLUME_PROXY", {})
+        po = variant_results["PRICE_ONLY"]
         result_rows.append({
             "candidate_id": candidate_id,
             "company": company,
             "verified_day0": day0.isoformat(),
             "control_anchor": anchor.isoformat(),
             "separation_sessions": separation,
-            "price_volume_any_flag": variant_results["PRICE_AND_VOLUME_PROXY"]["any_flag"],
-            "price_volume_n_flagged_sessions": variant_results["PRICE_AND_VOLUME_PROXY"]["n_flagged_sessions"],
-            "price_volume_max_anomaly_score": variant_results["PRICE_AND_VOLUME_PROXY"]["max_anomaly_score"],
-            "price_only_any_flag": variant_results["PRICE_ONLY"]["any_flag"],
-            "price_only_n_flagged_sessions": variant_results["PRICE_ONLY"]["n_flagged_sessions"],
-            "price_only_max_anomaly_score": variant_results["PRICE_ONLY"]["max_anomaly_score"],
+            "market_adjusted_model_ready": "YES" if pv else "NO",
+            "price_volume_any_flag": pv.get("any_flag", ""),
+            "price_volume_n_flagged_sessions": pv.get("n_flagged_sessions", ""),
+            "price_volume_max_anomaly_score": pv.get("max_anomaly_score", ""),
+            "price_only_any_flag": po["any_flag"],
+            "price_only_n_flagged_sessions": po["n_flagged_sessions"],
+            "price_only_max_anomaly_score": po["max_anomaly_score"],
             **welch_row,
             "n_estimators": N_ESTIMATORS,
             "random_state": RANDOM_STATE,
@@ -776,8 +805,16 @@ def main() -> None:
         on="candidate_id",
         how="left",
     )
-    if comparison[["event_price_volume_flag", "event_price_only_flag", "event_welch_flag"]].isna().any().any():
-        raise SystemExit("A fitted control has no saved takeover result.")
+    if comparison[["event_price_only_flag", "event_welch_flag"]].isna().any().any():
+        raise SystemExit("A fitted control has no saved takeover price-only or Welch result.")
+    # Fair paired PV comparison uses only cases with both takeover and control seven-feature fits.
+    comparison = comparison[
+        (comparison["market_adjusted_model_ready"] == "YES")
+        & comparison["event_price_volume_flag"].notna()
+        & comparison["price_volume_any_flag"].isin(["YES", "NO"])
+    ].copy()
+    if comparison.empty:
+        raise SystemExit("No paired controls remain after requiring market-adjusted features.")
     comparison["control_price_volume_flag"] = comparison["price_volume_any_flag"]
     comparison["control_price_only_flag"] = comparison["price_only_any_flag"]
     comparison["control_welch_flag"] = comparison["welch_above_threshold"]
