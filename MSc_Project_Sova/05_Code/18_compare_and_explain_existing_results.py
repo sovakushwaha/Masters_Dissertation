@@ -26,6 +26,8 @@ PRICE_FEATURES = [
     "rolling_volatility",
 ]
 VOLUME_FEATURES = ["relative_volume", "log1p_reported_volume"]
+MARKET_FEATURE = ["market_adjusted_return"]
+PRICE_VOLUME_MARKET_FEATURES = PRICE_FEATURES + VOLUME_FEATURES + MARKET_FEATURE
 FEATURE_LABELS = {
     "daily_return": "Daily return",
     "absolute_daily_return": "Absolute daily return",
@@ -33,6 +35,7 @@ FEATURE_LABELS = {
     "rolling_volatility": "Rolling volatility",
     "relative_volume": "Relative provider volume",
     "log1p_reported_volume": "Log provider volume",
+    "market_adjusted_return": "Market-adjusted return",
 }
 
 
@@ -64,20 +67,29 @@ def event_table(inputs: dict[str, pd.DataFrame], ids: list[str]) -> pd.DataFrame
     if welch["one_sided_p_value"].isna().any():
         raise SystemExit("A calculated Welch row has no p-value.")
 
-    def variant(name: str) -> pd.DataFrame:
-        part = summary.loc[summary["model_variant"] == name].set_index("candidate_id").loc[ids]
-        if len(part) != len(ids):
-            raise SystemExit(f"{name} does not cover the same 177 cases.")
-        return part
-
-    price = variant("PRICE_ONLY")
-    both = variant("PRICE_AND_VOLUME_PROXY")
+    price = summary.loc[summary["model_variant"] == "PRICE_ONLY"].set_index("candidate_id").loc[ids]
+    if len(price) != len(ids):
+        raise SystemExit("PRICE_ONLY does not cover the same modelled cases.")
+    both = summary.loc[summary["model_variant"] == "PRICE_AND_VOLUME_PROXY"].set_index("candidate_id")
+    market_ready = []
+    pv_flags = []
+    pv_scores = []
+    for candidate_id in ids:
+        if candidate_id in both.index:
+            market_ready.append("YES")
+            pv_flags.append(both.loc[candidate_id, "any_flag"])
+            pv_scores.append(both.loc[candidate_id, "max_anomaly_score"])
+        else:
+            market_ready.append("NO")
+            pv_flags.append("")
+            pv_scores.append("")
     table = pd.DataFrame({
         "candidate_id": ids,
         "company": manifest["company"].to_numpy(),
         "verified_day0": manifest["verified_day0"].to_numpy(),
-        "price_volume_if_event_flag": both["any_flag"].to_numpy(),
-        "price_volume_if_max_anomaly_score": both["max_anomaly_score"].to_numpy(),
+        "market_adjusted_model_ready": market_ready,
+        "price_volume_if_event_flag": pv_flags,
+        "price_volume_if_max_anomaly_score": pv_scores,
         "price_only_if_event_flag": price["any_flag"].to_numpy(),
         "price_only_if_max_anomaly_score": price["max_anomaly_score"].to_numpy(),
         "welch_one_sided_p_value": welch["one_sided_p_value"].to_numpy(),
@@ -87,14 +99,19 @@ def event_table(inputs: dict[str, pd.DataFrame], ids: list[str]) -> pd.DataFrame
         "event_reference_mean_ratio": welch["event_reference_mean_ratio"].to_numpy(),
         "welch_result_label": welch["result_label"].to_numpy(),
     })
-    # Confirm the copied scores and flags are the saved values, not recomputed thresholds.
-    merged = table.merge(
+    ready = table[table["market_adjusted_model_ready"] == "YES"]
+    if ready.empty:
+        raise SystemExit("No events have a fitted price-volume-market Isolation Forest.")
+    merged = ready.merge(
         both.reset_index()[["candidate_id", "any_flag", "max_anomaly_score"]],
         on="candidate_id",
     )
     if not (
         (merged["price_volume_if_event_flag"] == merged["any_flag"]).all()
-        and np.allclose(merged["price_volume_if_max_anomaly_score"], merged["max_anomaly_score"])
+        and np.allclose(
+            pd.to_numeric(merged["price_volume_if_max_anomaly_score"]),
+            merged["max_anomaly_score"],
+        )
     ):
         raise SystemExit("Price-and-volume flags do not match the saved event summary.")
     return table
@@ -304,6 +321,8 @@ def write_figures(agreement: pd.DataFrame, context: pd.DataFrame) -> None:
 
 def write_report(table: pd.DataFrame, agreement: pd.DataFrame, context: pd.DataFrame, notes: list[str]) -> None:
     primary, price_welch, feature_set = agreement.itertuples(index=False)
+    ready_n = int((table["market_adjusted_model_ready"] == "YES").sum())
+    missing_n = int((table["market_adjusted_model_ready"] == "NO").sum())
     volume_flags = int((table["price_volume_if_event_flag"] == "YES").sum())
     price_flags = int((table["price_only_if_event_flag"] == "YES").sum())
     welch_flags = int((table["welch_threshold_flag"] == "YES").sum())
@@ -311,6 +330,7 @@ def write_report(table: pd.DataFrame, agreement: pd.DataFrame, context: pd.DataF
     flagged_days = int(volume_context.loc[volume_context["day_flagged"] == "YES", "candidate_id"].nunique())
     volume_counts = direction_counts(context, "PRICE_AND_VOLUME_PROXY", True)
     price_counts = direction_counts(context, "PRICE_ONLY", True)
+    market_above = volume_counts.get("Market-adjusted return", 0)
     example_rows = {
         row.feature_name: row
         for row in volume_context[volume_context["candidate_id"] == EXAMPLE_ID].itertuples(index=False)
@@ -364,21 +384,21 @@ The 177 events are the cases marked for the price model in `exploratory_input_ma
 
 The Welch test compares mean provider volume on Day -10 to Day -1 with the mean on Day -30 to Day -11. The alternative is that the later mean is greater. The saved 0.05 threshold is unchanged. Every Welch row remains labelled `EXPLORATORY_UNVERIFIED_VOLUME_PROXY`.
 
-The price features are daily return, absolute daily return, high-low range and 20-session rolling volatility. The volume model adds relative provider volume and the log of one plus provider volume. Market-adjusted return was not calculated, because no benchmark has been fixed.
+The price features are daily return, absolute daily return, high-low range and 20-session rolling volatility. The main model adds relative provider volume, the log of one plus provider volume, and market-adjusted return. AIM events use FTSE AIM All-Share. Main Market and Specialist Fund Segment events use FTSE All-Share. {missing_n} of the 177 events still lack a complete training or evaluation index series and are reported as not ready for the main model rather than dropped quietly.
 
 ## 3. Main Isolation Forest versus Welch comparison
 
-Of the 177 events, the price-and-volume Isolation Forest flagged {volume_flags} and the Welch test flagged {welch_flags}.
+Of the {ready_n} market-ready events, the price-volume-market Isolation Forest flagged {volume_flags} and, on that same subset, the Welch test flagged {int((table.loc[table['market_adjusted_model_ready']=='YES','welch_threshold_flag']=='YES').sum())}.
 
-| Outcome | Events | Share of 177 |
+| Outcome | Events | Share of {ready_n} |
 | --- | ---: | ---: |
-| Both flag | {primary.both_flag} | {primary.both_flag / 177 * 100:.1f}% |
-| Price-and-volume Isolation Forest only | {primary.first_method_only} | {primary.first_method_only / 177 * 100:.1f}% |
-| Welch only | {primary.second_method_only} | {primary.second_method_only / 177 * 100:.1f}% |
-| Neither | {primary.neither} | {primary.neither / 177 * 100:.1f}% |
+| Both flag | {primary.both_flag} | {primary.both_flag / ready_n * 100:.1f}% |
+| Price-volume-market Isolation Forest only | {primary.first_method_only} | {primary.first_method_only / ready_n * 100:.1f}% |
+| Welch only | {primary.second_method_only} | {primary.second_method_only / ready_n * 100:.1f}% |
+| Neither | {primary.neither} | {primary.neither / ready_n * 100:.1f}% |
 | Same yes-or-no decision | {primary.cases_agreeing} | {primary.percentage_agreement:.1f}% |
 
-The two methods agree on {primary.percentage_agreement:.1f}% of events. Most of that agreement is joint non-flags: {primary.neither} events are flagged by neither method, while only {primary.both_flag} are flagged by both. The Isolation Forest flags many events that the Welch test does not, and the Welch test flags a smaller set, including {primary.second_method_only} events that the forest does not flag. That difference is expected. The forest looks at price and volume features on individual days. The Welch test asks only whether the ten-day mean provider volume is higher than the preceding twenty-day mean. Agreement is not evidence that either method is better, and a larger flag count is not better performance.
+The two methods agree on {primary.percentage_agreement:.1f}% of the market-ready events. Most of that agreement is joint non-flags: {primary.neither} events are flagged by neither method, while only {primary.both_flag} are flagged by both. The Isolation Forest flags many events that the Welch test does not, and the Welch test flags a smaller set, including {primary.second_method_only} events that the forest does not flag. That difference is expected. The forest looks at price, volume and market-adjusted features on individual days. The Welch test asks only whether the ten-day mean provider volume is higher than the preceding twenty-day mean. Agreement is not evidence that either method is better, and a larger flag count is not better performance.
 
 ## 4. Supplementary price-only comparison
 
@@ -392,9 +412,9 @@ Against the price-and-volume forest, {feature_set.both_flag} events are flagged 
 
 For every event, the highest saved anomaly score in Day -10 to Day -1 was taken from the existing score file. Where two sessions had the same score, the session closer to Day 0 was kept. The model was not applied again, and training days were not given new scores. Each feature on that day was compared with the same company's 120 training sessions. The usual training range is the 5th to the 95th percentile. A value outside that range is unusual relative to the company's own earlier history. It is not a SHAP value, a LIME weight, or proof that the feature caused the forest's decision.
 
-The price-and-volume comparison produced {len(volume_context)} feature rows, one for each of six features on each of 177 days. The price-only comparison produced the same 177 days with the four price features. {flagged_days} of the 177 highest-scoring price-and-volume days were themselves flagged.
+The price-volume-market comparison produced {len(volume_context)} feature rows, one for each of seven features on each of {ready_n} market-ready days. The price-only comparison produced 177 days with the four price features. {flagged_days} of the {ready_n} highest-scoring price-volume-market days were themselves flagged.
 
-On those {volume_counts['days']} flagged highest-scoring days, the value was above the company's training 95th percentile for absolute return in {volume_counts['Absolute daily return']} cases, for daily return in {volume_counts['Daily return']} cases, for the high-low range in {volume_counts['High-low range']} cases, for rolling volatility in {volume_counts['Rolling volatility']} cases, for relative provider volume in {volume_counts['Relative provider volume']} cases, and for log provider volume in {volume_counts['Log provider volume']} cases. Large moves and high provider volume are therefore common on these days, but they are not present on every flagged day, and a high value does not by itself explain the score.
+On those {volume_counts['days']} flagged highest-scoring days, the value was above the company's training 95th percentile for absolute return in {volume_counts['Absolute daily return']} cases, for daily return in {volume_counts['Daily return']} cases, for the high-low range in {volume_counts['High-low range']} cases, for rolling volatility in {volume_counts['Rolling volatility']} cases, for relative provider volume in {volume_counts['Relative provider volume']} cases, for log provider volume in {volume_counts['Log provider volume']} cases, and for market-adjusted return in {market_above} cases. Large moves and high provider volume are therefore common on these days, but they are not present on every flagged day, and a high value does not by itself explain the score.
 
 The predetermined example is LXi REIT, {EXAMPLE_ID}. It was fixed in the earlier exploratory run as the middle case in the sorted experimental list, and it was not chosen here because of its scores. Its highest price-and-volume score in the final ten sessions falls on {example.trading_date}, session {int(example.relative_session)}. The saved model {flagged_word} that session. The daily return was {float(example.observed_value):.1%}, compared with a training median of {float(example.training_median):.1%} and a training 95th percentile of {float(example.training_95th_percentile):.1%}. The absolute return, {float(absolute_return.observed_value):.1%}, is above its training 95th percentile of {float(absolute_return.training_95th_percentile):.1%}. Relative provider volume was {float(relative_volume.observed_value):.2f}, above a training 95th percentile of {float(relative_volume.training_95th_percentile):.2f}, and log provider volume was also above its training 95th percentile of {float(log_volume.training_95th_percentile):.2f}. The high-low range was {float(high_low.observed_value):.3f} and rolling volatility was {float(volatility.observed_value):.3f}; both remained inside the training 5th–95th percentile range. {supported_sentence} That description does not identify which feature caused the forest's decision.
 
@@ -406,9 +426,9 @@ Provider volume has not been shown to be the number of shares traded. The Welch 
 
 The 177 events are a provisional subset of the London queue. Cases with incomplete windows, unresolved identity, or an unresolved price-scale break were not in this run. They have not been permanently excluded.
 
-Market-adjusted return is still absent. No benchmark was chosen in this task. The forest therefore cannot separate a company-specific move from a market-wide move.
+Market-adjusted return is included for {ready_n} events. {missing_n} AIM events still lack a complete Yahoo AIM All-Share series on their training or evaluation dates and remain reported as not ready.
 
-There is no matched non-event result. A flag during the final ten sessions cannot yet be compared with the same company's behaviour in a non-announcement window.
+A flag during the final ten sessions should still be read with the matched earlier-window comparison and the sensitivity checks.
 
 ## 7. What remains
 
@@ -438,12 +458,14 @@ def main() -> None:
         raise SystemExit("The summary, Welch file and manifest do not contain the same candidate IDs.")
 
     table = event_table(inputs, ids)
+    ready = table[table["market_adjusted_model_ready"] == "YES"].copy()
+    ready_ids = ready["candidate_id"].tolist()
     agreement = pd.DataFrame([
         agreement_row(
             "PRICE_AND_VOLUME_IF_VERSUS_WELCH",
-            table["price_volume_if_event_flag"],
-            table["welch_threshold_flag"],
-            "Price-and-volume Isolation Forest",
+            ready["price_volume_if_event_flag"],
+            ready["welch_threshold_flag"],
+            "Price-volume-market Isolation Forest",
             "Welch volume test",
         ),
         agreement_row(
@@ -455,30 +477,31 @@ def main() -> None:
         ),
         agreement_row(
             "PRICE_ONLY_IF_VERSUS_PRICE_AND_VOLUME_IF",
-            table["price_only_if_event_flag"],
-            table["price_volume_if_event_flag"],
+            ready["price_only_if_event_flag"],
+            ready["price_volume_if_event_flag"],
             "Price-only Isolation Forest",
-            "Price-and-volume Isolation Forest",
+            "Price-volume-market Isolation Forest",
         ),
     ])
-    if (agreement["cases_compared"] != 177).any():
-        raise SystemExit("A comparison does not reconcile to 177.")
+    if int(agreement.loc[0, "cases_compared"]) != len(ready_ids):
+        raise SystemExit("Main comparison does not reconcile to the market-ready subset.")
+    if int(agreement.loc[1, "cases_compared"]) != 177:
+        raise SystemExit("Price-only versus Welch does not reconcile to 177.")
 
     scores = inputs["scores"]
     if (pd.to_datetime(scores["trading_date"]) >= pd.to_datetime(scores["verified_day0"])).any():
         raise SystemExit("A saved score date is not before Day 0.")
     event_flags = table.set_index("candidate_id")
     contexts = []
-    for variant, columns, flag_column in (
-        ("PRICE_AND_VOLUME_PROXY", PRICE_FEATURES + VOLUME_FEATURES, "price_volume_if_event_flag"),
-        ("PRICE_ONLY", PRICE_FEATURES, "price_only_if_event_flag"),
+    for variant, columns, flag_column, required_ids in (
+        ("PRICE_AND_VOLUME_PROXY", PRICE_VOLUME_MARKET_FEATURES, "price_volume_if_event_flag", ready_ids),
+        ("PRICE_ONLY", PRICE_FEATURES, "price_only_if_event_flag", ids),
     ):
         part = scores[scores["model_variant"] == variant].copy()
-        if set(part["candidate_id"]) != set(ids) or part.groupby("candidate_id").size().ne(10).any():
-            raise SystemExit(f"{variant} does not have ten saved scores for every experimental case.")
+        if set(part["candidate_id"]) != set(required_ids) or part.groupby("candidate_id").size().ne(10).any():
+            raise SystemExit(f"{variant} does not have ten saved scores for every required case.")
         chosen = highest_scored_day(part)
         chosen["event_flag"] = chosen["candidate_id"].map(event_flags[flag_column])
-        # The day's own flag must be the saved daily flag, already on the score row.
         contexts.append(feature_context(inputs["features"], chosen, columns))
     context = pd.concat(contexts, ignore_index=True)
     if context["observed_value"].eq("").any():
@@ -493,7 +516,7 @@ def main() -> None:
     notes = example_notes(context)
     write_figures(agreement, context)
     write_report(table, agreement, context, notes)
-    print("cases", len(table))
+    print("cases", len(table), "market_ready", len(ready_ids))
     print(agreement.to_string(index=False))
     print("context rows", len(context))
     print("example notes", notes)

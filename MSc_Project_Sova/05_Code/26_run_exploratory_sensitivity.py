@@ -10,6 +10,7 @@ unchanged. Welch is not refitted. Original result files are not edited.
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -18,6 +19,12 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from market_benchmark_support import (  # noqa: E402
+    apply_market_adjusted_column,
+    load_benchmark_returns,
+    load_listing_segments,
+)
 MANIFEST = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_input_manifest.csv"
 FEATURES = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_daily_features.csv"
 SUMMARY = ROOT / "06_Results" / "Exploratory_Model_01" / "isolation_forest_event_summary.csv"
@@ -35,6 +42,7 @@ FEATURES_USED = [
     "rolling_volatility",
     "relative_volume",
     "log1p_reported_volume",
+    "market_adjusted_return",
 ]
 N_ESTIMATORS = 200
 RANDOM_STATE = 42
@@ -112,6 +120,8 @@ def takeover_frames(features: pd.DataFrame, modelled: pd.DataFrame) -> dict[str,
 def control_frames(module, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFrame, str]]:
     calendar = module.london_calendar(module.date(2015, 1, 1), module.date(2026, 12, 31))
     index_of = {item: position for position, item in enumerate(calendar)}
+    listing = load_listing_segments()
+    benchmark_returns = load_benchmark_returns()
     built = {}
     for row in windows.to_dict("records"):
         candidate_id = row["candidate_id"]
@@ -136,6 +146,14 @@ def control_frames(module, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFram
             for offset, item_day in enumerate(window_days)
         ]
         frame = module.build_frame(candidate_id, row["company"], day0, anchor, selected)
+        if candidate_id not in listing:
+            built[candidate_id] = (frame, "LISTING_SEGMENT_MISSING")
+            continue
+        frame = apply_market_adjusted_column(
+            frame,
+            listing[candidate_id]["benchmark_ticker"],
+            benchmark_returns,
+        )
         problem = module.volume_problem(frame)
         if problem:
             built[candidate_id] = (frame, problem)
@@ -227,7 +245,14 @@ def verify_takeover_baseline(frames: dict[str, pd.DataFrame], saved: pd.DataFram
     mismatches = []
     for candidate_id, frame in frames.items():
         fitted = fit_price_volume(frame, 120, 0.05)
+        if candidate_id not in saved_pv.index:
+            if fitted["status"] == "FITTED":
+                mismatches.append(candidate_id + ":unexpected_fit")
+            continue
         original = saved_pv.loc[candidate_id]
+        if fitted["status"] != "FITTED":
+            mismatches.append(candidate_id + ":" + fitted["skip_reason"])
+            continue
         if fitted["any_flag"] != original["any_flag"] or int(fitted["n_flagged_sessions"]) != int(original["n_flagged_sessions"]):
             mismatches.append(candidate_id)
         elif abs(float(fitted["max_anomaly_score"]) - float(original["max_anomaly_score"])) > 1e-8:
@@ -294,9 +319,9 @@ def summarise(results: pd.DataFrame) -> pd.DataFrame:
             "row_type": "PAIRED_157",
             "population": "PAIRED_157",
             "scenario": scenario,
-            "n_attempted": 157,
+            "n_attempted": int(len(common)),
             "n_fitted": len(usable),
-            "n_failed": 157 - len(usable),
+            "n_failed": int(len(common) - len(usable)),
             "n_events_flagged": "",
             "n_flagged_sessions": "",
             "both_flagged": counts["both"],
@@ -461,37 +486,66 @@ def main() -> None:
 
     windows = pd.read_csv(CONTROL_WINDOWS, dtype=str).fillna("")
     windows = windows[windows["selection_status"] == "FITTED"].copy()
-    if len(windows) != 157 or windows["candidate_id"].nunique() != 157:
-        raise SystemExit("The saved control file does not contain 157 fitted windows.")
+    if windows["candidate_id"].nunique() != len(windows):
+        raise SystemExit("Duplicate fitted control windows.")
     if not set(windows["candidate_id"]).issubset(set(modelled["candidate_id"])):
         raise SystemExit("A control case is outside the 177 modelled events.")
     module = load_control_module()
     rebuilt = control_frames(module, windows)
-    verify_control_baseline(rebuilt, pd.read_csv(CONTROL_RESULTS, dtype=str), pd.read_csv(CONTROL_SCORES, dtype=str))
+    control_results = pd.read_csv(CONTROL_RESULTS, dtype=str)
+    control_scores = pd.read_csv(CONTROL_SCORES, dtype=str)
+    # Baseline check only for controls that have a saved seven-feature fit.
+    pv_ready_controls = set(
+        control_results.loc[
+            control_results["price_volume_any_flag"].isin(["YES", "NO"]),
+            "candidate_id",
+        ]
+    )
+    verify_control_baseline(
+        {cid: rebuilt[cid] for cid in pv_ready_controls if cid in rebuilt},
+        control_results[control_results["candidate_id"].isin(pv_ready_controls)].copy(),
+        control_scores[
+            (control_scores["candidate_id"].isin(pv_ready_controls))
+            & (control_scores["model_variant"] == "PRICE_AND_VOLUME_PROXY")
+        ].copy(),
+    )
 
     control_ready = {}
     for candidate_id, (frame, problem) in rebuilt.items():
         if problem:
-            raise SystemExit(f"{candidate_id} failed after the baseline check: {problem}")
+            continue
+        if candidate_id not in pv_ready_controls:
+            continue
         control_ready[candidate_id] = frame
 
-    takeover_157 = modelled[modelled["candidate_id"].isin(set(windows["candidate_id"]))].copy()
-    takeover_157 = takeover_157.merge(
+    takeover_ready_ids = set(
+        saved_summary.loc[
+            saved_summary["model_variant"] == "PRICE_AND_VOLUME_PROXY",
+            "candidate_id",
+        ]
+    )
+    modelled_ready = modelled[modelled["candidate_id"].isin(takeover_ready_ids)].copy()
+    takeover_paired = modelled_ready[modelled_ready["candidate_id"].isin(set(control_ready))].copy()
+    takeover_paired = takeover_paired.merge(
         windows[["candidate_id", "control_anchor"]],
         on="candidate_id",
         how="left",
     )
-    modelled = modelled.copy()
-    modelled["control_anchor"] = ""
+    modelled_ready = modelled_ready.copy()
+    modelled_ready["control_anchor"] = ""
+    windows_ready = windows[windows["candidate_id"].isin(set(control_ready))].copy()
     results = pd.DataFrame(
-        run_population(frames, modelled, "TAKEOVER_177")
-        + run_population(frames, takeover_157, "TAKEOVER_157")
-        + run_population(control_ready, windows, "EARLIER_157")
+        run_population(frames, modelled_ready, "TAKEOVER_177")
+        + run_population(frames, takeover_paired, "TAKEOVER_157")
+        + run_population(control_ready, windows_ready, "EARLIER_157")
     )
     results = attach_baseline_change(results)
-    if (results["status"] != "FITTED").any():
-        failed = results.loc[results["status"] != "FITTED", ["population", "scenario", "candidate_id", "skip_reason"]]
-        raise SystemExit("A sensitivity case failed:\n" + failed.to_string(index=False))
+    failed = results.loc[results["status"] != "FITTED", ["population", "scenario", "candidate_id", "skip_reason"]]
+    if not failed.empty:
+        allowed = {"NON_FINITE_FEATURES"}
+        unexpected = failed[~failed["skip_reason"].isin(allowed)]
+        if not unexpected.empty:
+            raise SystemExit("A sensitivity case failed:\n" + unexpected.to_string(index=False))
     summary = summarise(results)
     column_order = [
         "population", "scenario", "candidate_id", "company", "verified_day0", "control_anchor",

@@ -1,0 +1,4 @@
+comparison,first_method,second_method,both_flag,first_method_only,second_method_only,neither,cases_compared,cases_agreeing,percentage_agreement
+PRICE_AND_VOLUME_IF_VERSUS_WELCH,Price-and-volume Isolation Forest,Welch volume test,14,76,6,81,177,95,53.7
+PRICE_ONLY_IF_VERSUS_WELCH,Price-only Isolation Forest,Welch volume test,12,77,8,80,177,92,52.0
+PRICE_ONLY_IF_VERSUS_PRICE_AND_VOLUME_IF,Price-only Isolation Forest,Price-and-volume Isolation Forest,76,13,14,74,177,150,84.7

@@ -42,12 +42,14 @@ FEATURE_LABELS = {
     "rolling_volatility": "Rolling volatility",
     "relative_volume": "Relative provider volume",
     "log1p_reported_volume": "Log provider volume",
+    "market_adjusted_return": "Market-adjusted return",
 }
 PERCENT_FEATURES = {
     "daily_return",
     "absolute_daily_return",
     "high_low_range",
     "rolling_volatility",
+    "market_adjusted_return",
 }
 PERIOD_COLOURS = {
     "LAG_CLOSE": "#f2f2f2",
@@ -280,6 +282,7 @@ READABLE_FEATURES = [
     "high_low_range",
     "rolling_volatility",
     "relative_volume",
+    "market_adjusted_return",
 ]
 DEFAULT_EVENT = "CAND0285"
 
@@ -356,15 +359,24 @@ def render_glossary() -> None:
 
 def render_overview(comparison: pd.DataFrame) -> tuple[int, int, int]:
     modelled = len(comparison)
+    ready = (
+        int((comparison["market_adjusted_model_ready"] == "YES").sum())
+        if "market_adjusted_model_ready" in comparison.columns
+        else modelled
+    )
     forest_flags = int((comparison["price_volume_if_event_flag"] == "YES").sum())
     welch_flags = int((comparison["welch_threshold_flag"] == "YES").sum())
     price_only_flags = int((comparison["price_only_if_event_flag"] == "YES").sum())
     first, second, third = st.columns(3)
-    first.metric("Modelled events", f"{modelled:,}", help="Events in the saved exploratory comparison.")
+    first.metric(
+        "Modelled events",
+        f"{modelled:,}",
+        help=f"Events in the saved exploratory comparison. {ready:,} have a complete market-adjusted seven-feature fit.",
+    )
     second.metric(
         "Isolation Forest flags",
         f"{forest_flags:,}",
-        help="Events in which the price-and-volume model flagged at least one of the final ten sessions.",
+        help="Events in which the seven-feature price-volume-market model flagged at least one of the final ten sessions.",
     )
     third.metric(
         "Welch flags",
@@ -397,7 +409,10 @@ def render_methods(tables: dict[str, pd.DataFrame], candidate_id: str) -> None:
                 "the company's earlier price-and-volume behaviour."
             )
             if forest is None:
-                st.write("Not available in the saved results.")
+                st.write(
+                    "Not available in the saved results. "
+                    "This usually means the matched market-index series was incomplete on a training or evaluation day."
+                )
                 forest_yes = None
             else:
                 forest_yes = forest["any_flag"] == "YES"
@@ -660,7 +675,7 @@ def render_technical(tables: dict[str, pd.DataFrame], candidate_id: str, day0, p
         bullets = [
             "Isolation Forest marks a session as statistically unusual. The Welch test checks whether average provider-reported volume rose. A flag is not insider dealing, and a larger number of flags does not mean better detection.",
             "Provider-reported volume has not been verified as shares traded. The price unit and any historical price adjustment have not been confirmed.",
-            "Market-adjusted return was not calculated, because no market benchmark was added.",
+            "Market-adjusted return uses FTSE All-Share for Main Market events and FTSE AIM All-Share for AIM events. Some AIM events still lack a complete Yahoo AIM index series on their training or evaluation dates and are reported as not ready for the seven-feature forest.",
             f"{modelled:,} events were modelled. The manifest contains {queue_count:,} queue cases. The final sample is not yet locked.",
             *follow_up_lines(),
             "This page is an exploratory display of saved results. It is not a regulatory insider-dealing tool.",
