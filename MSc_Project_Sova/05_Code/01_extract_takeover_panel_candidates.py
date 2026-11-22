@@ -1,12 +1,4 @@
-"""Extract the initial Takeover Panel candidate population.
 
-Reads the "Offer Periods Commencing" worksheet from the six official
-annual workbooks and writes a processed CSV. The source workbooks are
-opened read-only and are not saved.
-
-Offer Period Start is a source field only. It is not the dissertation Day 0.
-No companies are excluded and no records are deduplicated.
-"""
 
 import csv
 import hashlib
