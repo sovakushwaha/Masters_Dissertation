@@ -34,7 +34,7 @@ REQUIRED = TRAINING + REFERENCE + EVENT
 WARMUP = 20
 REVIEW_GAP = 4
 
-# Copied from 05_Code/15_audit_market_data_quality.py. Not an LSE calendar file.
+# Copied from 05_Code/15_market_quality.py. Not an LSE calendar file.
 UK_HOLIDAYS = {
     "2018-01-01", "2018-03-30", "2018-04-02", "2018-05-07", "2018-05-28",
     "2018-08-27", "2018-12-25", "2018-12-26",

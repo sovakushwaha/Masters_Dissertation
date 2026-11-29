@@ -1,0 +1,9 @@
+candidate_id,comparison,n_matched_dates,n_close_exact,n_close_diff,max_abs_close_diff,n_volume_exact,max_abs_volume_diff,category
+CAND0285,LiveCharts_CSV_vs_preserved_HTML,270,270,0,0.0,270,0.0,Consistent under comparable definitions
+CAND0094,LiveCharts_CSV_vs_preserved_HTML,330,330,0,0.0,330,0.0,Consistent under comparable definitions
+CAND0096,LiveCharts_CSV_vs_preserved_HTML,330,330,0,0.0,330,0.0,Consistent under comparable definitions
+CAND0102,LiveCharts_CSV_vs_preserved_HTML,330,330,0,0.0,330,0.0,Consistent under comparable definitions
+CAND0147,LiveCharts_CSV_vs_preserved_HTML,270,270,0,0.0,270,0.0,Consistent under comparable definitions
+CAND0146,LiveCharts_CSV_vs_preserved_HTML,690,690,0,0.0,690,0.0,Consistent under comparable definitions
+CAND0349,LiveCharts_CSV_vs_preserved_HTML,330,330,0,0.0,330,0.0,Consistent under comparable definitions
+CAND0154,LiveCharts_CSV_vs_preserved_HTML,900,900,0,0.0,900,0.0,Consistent under comparable definitions

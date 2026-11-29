@@ -231,7 +231,6 @@ def select_episode_records(candidate, lifecycle_rows):
     next_candidate = candidate["next_candidate"]
     next_start = None if next_candidate is None else next_candidate["start_date"]
     if episode_start == next_start:
-        # Two candidates begin on the same day. Do not force the shared date
         # into only one of them.
         return []
 

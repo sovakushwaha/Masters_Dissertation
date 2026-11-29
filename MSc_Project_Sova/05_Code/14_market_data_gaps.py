@@ -370,7 +370,6 @@ def yahoo_rows(member: dict, lines: list[str]) -> dict:
         return {"ok": False, "rows": [], "provider": "Yahoo", "notes": "yfinance not installed"}
     tidm = member["historical_ticker"].strip()
     symbol = tidm if tidm.endswith(".L") else f"{tidm.rstrip('.')}.L"
-    # AA. / FA. / HL. style
     if tidm.endswith("."):
         symbol = f"{tidm}.L"  # FA..L is wrong; Yahoo usually wants FA.L
         symbol = f"{tidm[:-1]}.L"

@@ -24,7 +24,7 @@ from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from market_benchmark_support import (  # noqa: E402
+from benchmark_utils import (  # noqa: E402
     MAIN_FEATURES,
     apply_market_adjusted_column,
     load_benchmark_returns,

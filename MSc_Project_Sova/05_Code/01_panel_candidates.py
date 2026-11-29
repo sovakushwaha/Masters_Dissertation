@@ -28,7 +28,6 @@ EXPECTED_HEADERS = ["Offeree", "ISIN", "Offer Period Start", "Commencement Type"
 # Serial 45180 converts to 11 September 2023 under this system.
 EXCEL_EPOCH = date(1899, 12, 30)
 
-# filename, reporting label, first date of the Takeover Panel year, last date.
 SOURCE_WORKBOOKS = [
     ("01_04_2020_to_31_03_2021.xlsx", "2020-21", date(2020, 4, 1), date(2021, 3, 31)),
     ("01_04_2021_to_31_03_2022.xlsx", "2021-22", date(2021, 4, 1), date(2022, 3, 31)),
