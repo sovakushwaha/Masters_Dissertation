@@ -392,12 +392,6 @@ def render_overview(comparison: pd.DataFrame) -> tuple[int, int, int]:
             "Denominator is the original 177 modelled events."
         ),
     )
-    st.caption(
-        "Exploratory counts from the saved results. The Isolation Forest and Welch headline "
-        "totals use different sample denominators (152 benchmark-ready vs 177 original modelled) "
-        "and must not be compared as if they shared the same sample. These figures are not "
-        "accuracy measures and are not evidence of market abuse."
-    )
     return forest_flags, welch_flags, price_only_flags
 
 
@@ -740,7 +734,6 @@ def main() -> None:
     )
     st.title("UK Takeover Anomaly Explorer")
     st.markdown("Explore unusual share-price and reported trading-volume behaviour before UK takeover announcements.")
-    st.caption("Exploratory results. This is not the final dissertation sample.")
     st.warning(
         "These are exploratory statistical anomalies, not evidence of insider dealing. "
         "The provider-reported volume measure has not been independently verified."
