@@ -1,0 +1,30 @@
+$ python3 verify_saved_results.py
+Saved-results verification (read-only)
+Project root: /Users/PankajKushwaha/Sova masters/MSc_Project_Sova
+Mode: inspect existing CSVs only; no model refit; no file writes.
+
+Found: 06_Results/Exploratory_Evaluation_02/three_method_event_comparison.csv
+Found: 06_Results/Exploratory_Model_01/isolation_forest_event_summary.csv
+Found: 06_Results/Exploratory_Model_01/welch_exploratory_results.csv
+
+Derived counts from saved files:
+  Original modelled events (comparison rows): 177
+  Market-benchmark-ready events: 152
+  Benchmark-incomplete events: 25
+  Seven-feature Isolation Forest flags: 76 of 152
+  Welch flags on original sample: 20 of 177
+  Welch flags on matched ready sample: 17 of 152
+  Isolation Forest summary rows PRICE_ONLY: 177
+  Isolation Forest summary rows PRICE_AND_VOLUME_PROXY: 152
+  Welch result rows: 177
+
+All required saved-result checks passed.
+Note: this verifies saved CSV consistency only.
+It does not reproduce original modelling-time package versions
+and does not establish model accuracy or insider-dealing detection.
+$ echo exit_status=$?
+exit_status=0
+$ python3 -c "import sys; print(sys.version.split()[0])"
+3.14.0
+$ date
+Sun Nov 29 19:03:04 GMT 2026
