@@ -266,7 +266,6 @@ def case_complete(existing: dict | None) -> bool:
         pre = 0
     if existing.get("at_least_200") == "YES" or pre >= TARGET_PRE_DAY0:
         return True
-    # Finished short history with identity OK is also complete.
     if status in {"PASS", "REVIEW_REQUIRED"} and existing.get("identity_ok") == "YES":
         return True
     return False

@@ -1547,7 +1547,7 @@ The questions are:
 - whether any shorter series still meets the 150-session minimum;
 - which methodological choices remain open.
 
-Verified facts below come from the saved files and the frozen event register. Automated QC observations are the checks in `05_Code/15_audit_market_data_quality.py`. Unresolved points are stated as such. Nothing in this audit changes Day 0, a ticker, or an event-verification status.
+Verified facts below come from the saved files and the frozen event register. Automated QC observations are the checks in `05_Code/15_market_quality.py`. Unresolved points are stated as such. Nothing in this audit changes Day 0, a ticker, or an event-verification status.
 
 ## 2. Input files and source hierarchy
 

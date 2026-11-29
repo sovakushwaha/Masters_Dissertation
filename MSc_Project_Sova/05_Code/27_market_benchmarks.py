@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from market_benchmark_support import (
+from benchmark_utils import (
     BENCHMARK_DIR,
     FTAI_PATH,
     FTAS_PATH,

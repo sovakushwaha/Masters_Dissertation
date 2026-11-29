@@ -1,0 +1,9 @@
+candidate_id,company,tidm,isin,day0,listing,if_flag,welch_flag,reason,yahoo_symbol,stooq_symbol,livecharts_url
+CAND0285,LXi REIT plc,LXI,GB00BYQ46T41,2023-12-18,MAIN,True,True,Mandatory worked example; Main; IF flagged; Welch flagged,LXI.L,lxi.uk,https://www.livecharts.co.uk/share_prices/historic_data/LXI
+CAND0094,GCP Student Living plc,DIGS,GB00B8460Z43,2021-07-05,MAIN,True,False,Main; IF flagged; Welch not flagged; first ID in stratum,DIGS.L,digs.uk,https://www.livecharts.co.uk/share_prices/historic_data/DIGS
+CAND0096,Daily Mail And General Trust Plc,DMGT,GB00BJQZC279,2021-07-12,MAIN,False,True,Main; IF not flagged; Welch flagged; first ID in stratum,DMGT.L,dmgt.uk,https://www.livecharts.co.uk/share_prices/historic_data/DMGT
+CAND0102,Charles Stanley Group Plc,CAY,GB0006556046,2021-07-29,MAIN,False,False,Main; neither IF nor Welch flagged; first ID in stratum,CAY.L,cay.uk,https://www.livecharts.co.uk/share_prices/historic_data/CAY
+CAND0147,Ideagen plc,IDEA,GB00B0CM0C50,2022-04-19,AIM,True,True,AIM; IF and Welch flagged; first ID in stratum,IDEA.L,idea.uk,https://www.livecharts.co.uk/share_prices/historic_data/IDEA
+CAND0146,Impellam Group Plc,IPEL,GB00B8HWGJ55,2022-04-12,AIM,True,False,AIM; IF flagged; Welch not flagged; first ID in stratum,IPEL.L,ipel.uk,https://www.livecharts.co.uk/share_prices/historic_data/IPEL
+CAND0349,Learning Technologies Group plc,LTG,GB00B4T7HX10,2024-09-27,AIM,False,True,AIM; IF not flagged; Welch flagged; first ID in stratum,LTG.L,ltg.uk,https://www.livecharts.co.uk/share_prices/historic_data/LTG
+CAND0154,SDX Energy plc,SDX,GB00BJ5JNL69,2022-05-25,AIM,False,False,AIM; neither IF nor Welch flagged; first ID in stratum,SDX.L,sdx.uk,https://www.livecharts.co.uk/share_prices/historic_data/SDX

@@ -369,21 +369,35 @@ def render_overview(comparison: pd.DataFrame) -> tuple[int, int, int]:
     price_only_flags = int((comparison["price_only_if_event_flag"] == "YES").sum())
     first, second, third = st.columns(3)
     first.metric(
-        "Modelled events",
+        "Original modelled events",
         f"{modelled:,}",
-        help=f"Events in the saved exploratory comparison. {ready:,} have a complete market-adjusted seven-feature fit.",
+        help=(
+            f"All events in the saved exploratory comparison file. "
+            f"{ready:,} of these have a complete market-adjusted seven-feature fit."
+        ),
     )
     second.metric(
-        "Isolation Forest flags",
-        f"{forest_flags:,}",
-        help="Events in which the seven-feature price-volume-market model flagged at least one of the final ten sessions.",
+        "Seven-feature Isolation Forest",
+        f"{forest_flags:,} / {ready:,} events",
+        help=(
+            "Events in which the seven-feature price-volume-market Isolation Forest flagged "
+            "at least one of the final ten sessions. Denominator is the 152 benchmark-ready events."
+        ),
     )
     third.metric(
-        "Welch flags",
-        f"{welch_flags:,}",
-        help="Events whose saved one-sided p-value is below 0.05.",
+        "Welch volume test",
+        f"{welch_flags:,} / {modelled:,} events",
+        help=(
+            "Events whose saved one-sided Welch p-value is below 0.05. "
+            "Denominator is the original 177 modelled events."
+        ),
     )
-    st.caption("Exploratory counts from the saved results. These are not accuracy and they are not evidence of market abuse.")
+    st.caption(
+        "Exploratory counts from the saved results. The Isolation Forest and Welch headline "
+        "totals use different sample denominators (152 benchmark-ready vs 177 original modelled) "
+        "and must not be compared as if they shared the same sample. These figures are not "
+        "accuracy measures and are not evidence of market abuse."
+    )
     return forest_flags, welch_flags, price_only_flags
 
 

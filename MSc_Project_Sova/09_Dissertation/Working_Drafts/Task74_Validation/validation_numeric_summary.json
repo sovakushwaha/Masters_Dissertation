@@ -1,0 +1,12 @@
+{
+  "retrieval_date": "2026-11-29",
+  "n_events_selected": 8,
+  "n_events_with_independent_price_series": 1,
+  "independent_provider": "Yahoo Finance historical table via Wayback Machine (LXI.L only)",
+  "n_wayback_yahoo_rows_parsed_LXI": 98,
+  "n_wayback_yahoo_rows_ohlc_consistent_and_matched_LXI": 32,
+  "n_wayback_yahoo_rows_not_comparable_archive_artifact_LXI": 66,
+  "LXI_median_abs_rel_close_error_on_comparable_dates": 0.0,
+  "LXI_share_exact_close_match_on_comparable_dates": 1.0,
+  "livecharts_volume_semantics_established": false
+}

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local Cursor / agent caches
+.cursor/
+
+# Local dissertation working copies and backups (not the computing artefact)
+Sova_Dissertation*.docx
+final2.docx
+*.textClipping
+Process documentation template*.docx
+
+# Local zip archives of figures (source trees are tracked)
+MSc_Project_Sova/07_Figures.zip
+MSc_Project_Sova/00_uws_guidence.zip
+
+# Local code backup folders
+MSc_Project_Sova/05_Code_BACKUP_*/
