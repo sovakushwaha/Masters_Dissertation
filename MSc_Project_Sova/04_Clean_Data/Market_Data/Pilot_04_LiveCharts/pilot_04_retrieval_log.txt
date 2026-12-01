@@ -1,0 +1,85 @@
+retrieval_date 2026-11-09
+provider LiveCharts UK public historical pages
+membership MSc_Project_Sova/04_Clean_Data/Market_Data/pilot_01_membership.csv
+delay_seconds 1.5
+CAND0002 page 0 status 200 bytes 82869 url https://www.livecharts.co.uk/share_prices/historic-data-CTP
+CAND0002 page 1 status 200 bytes 82932 url https://www.livecharts.co.uk/share_prices/historic-data-CTP-start-30
+CAND0002 page 2 status 200 bytes 82918 url https://www.livecharts.co.uk/share_prices/historic-data-CTP-start-60
+CAND0002 page 3 status 200 bytes 82912 url https://www.livecharts.co.uk/share_prices/historic-data-CTP-start-90
+CAND0002 page 4 status 200 bytes 82748 url https://www.livecharts.co.uk/share_prices/historic-data-CTP-start-120
+CAND0002 no further pagination link
+CAND0002 rows 150 pre 113 status REVIEW_REQUIRED
+CAND0003 page 0 status 200 bytes 82954 url https://www.livecharts.co.uk/share_prices/historic-data-GHG
+CAND0003 page 1 status 200 bytes 83015 url https://www.livecharts.co.uk/share_prices/historic-data-GHG-start-30
+CAND0003 page 2 status 200 bytes 82998 url https://www.livecharts.co.uk/share_prices/historic-data-GHG-start-60
+CAND0003 page 3 status 200 bytes 83105 url https://www.livecharts.co.uk/share_prices/historic-data-GHG-start-90
+CAND0003 page 4 status 200 bytes 82947 url https://www.livecharts.co.uk/share_prices/historic-data-GHG-start-120
+CAND0003 no further pagination link
+CAND0003 rows 150 pre 73 status REVIEW_REQUIRED
+CAND0023 page 0 status 200 bytes 82706 url https://www.livecharts.co.uk/share_prices/historic-data-AA.
+CAND0023 page 1 status 200 bytes 82755 url https://www.livecharts.co.uk/share_prices/historic-data-AA.-start-30
+CAND0023 page 2 status 200 bytes 82772 url https://www.livecharts.co.uk/share_prices/historic-data-AA.-start-60
+CAND0023 page 3 status 200 bytes 82770 url https://www.livecharts.co.uk/share_prices/historic-data-AA.-start-90
+CAND0023 page 4 status 200 bytes 82590 url https://www.livecharts.co.uk/share_prices/historic-data-AA.-start-120
+CAND0023 no further pagination link
+CAND0023 rows 150 pre 0 status REVIEW_REQUIRED
+CAND0136 page 0 status 200 bytes 83018 url https://www.livecharts.co.uk/share_prices/historic-data-CLG
+CAND0136 page 1 status 200 bytes 83074 url https://www.livecharts.co.uk/share_prices/historic-data-CLG-start-30
+CAND0136 page 2 status 200 bytes 83052 url https://www.livecharts.co.uk/share_prices/historic-data-CLG-start-60
+CAND0136 page 3 status 200 bytes 83042 url https://www.livecharts.co.uk/share_prices/historic-data-CLG-start-90
+CAND0136 page 4 status 200 bytes 82850 url https://www.livecharts.co.uk/share_prices/historic-data-CLG-start-120
+CAND0136 no further pagination link
+CAND0136 rows 150 pre 86 status REVIEW_REQUIRED
+CAND0150 page 0 status 200 bytes 82927 url https://www.livecharts.co.uk/share_prices/historic-data-SHB
+CAND0150 page 1 status 200 bytes 82967 url https://www.livecharts.co.uk/share_prices/historic-data-SHB-start-30
+CAND0150 page 2 status 200 bytes 82964 url https://www.livecharts.co.uk/share_prices/historic-data-SHB-start-60
+CAND0150 page 3 status 200 bytes 82969 url https://www.livecharts.co.uk/share_prices/historic-data-SHB-start-90
+CAND0150 page 4 status 200 bytes 82778 url https://www.livecharts.co.uk/share_prices/historic-data-SHB-start-120
+CAND0150 no further pagination link
+CAND0150 rows 150 pre 0 status REVIEW_REQUIRED
+CAND0225 page 0 status 200 bytes 83331 url https://www.livecharts.co.uk/share_prices/historic-data-DPH
+CAND0225 page 1 status 200 bytes 83370 url https://www.livecharts.co.uk/share_prices/historic-data-DPH-start-30
+CAND0225 page 2 status 200 bytes 83370 url https://www.livecharts.co.uk/share_prices/historic-data-DPH-start-60
+CAND0225 page 3 status 200 bytes 83384 url https://www.livecharts.co.uk/share_prices/historic-data-DPH-start-90
+CAND0225 page 4 status 200 bytes 83185 url https://www.livecharts.co.uk/share_prices/historic-data-DPH-start-120
+CAND0225 no further pagination link
+CAND0225 rows 150 pre 0 status REVIEW_REQUIRED
+CAND0264 page 0 status 200 bytes 82932 url https://www.livecharts.co.uk/share_prices/historic-data-TRB
+CAND0264 page 1 status 200 bytes 82852 url https://www.livecharts.co.uk/share_prices/historic-data-TRB-start-30
+CAND0264 page 2 status 200 bytes 82846 url https://www.livecharts.co.uk/share_prices/historic-data-TRB-start-60
+CAND0264 page 3 status 200 bytes 82844 url https://www.livecharts.co.uk/share_prices/historic-data-TRB-start-90
+CAND0264 page 4 status 200 bytes 82654 url https://www.livecharts.co.uk/share_prices/historic-data-TRB-start-120
+CAND0264 no further pagination link
+CAND0264 rows 150 pre 0 status REVIEW_REQUIRED
+CAND0325 page 0 status 200 bytes 83309 url https://www.livecharts.co.uk/share_prices/historic-data-HL.
+CAND0325 page 1 status 200 bytes 83338 url https://www.livecharts.co.uk/share_prices/historic-data-HL.-start-30
+CAND0325 page 2 status 200 bytes 83364 url https://www.livecharts.co.uk/share_prices/historic-data-HL.-start-60
+CAND0325 page 3 status 200 bytes 83370 url https://www.livecharts.co.uk/share_prices/historic-data-HL.-start-90
+CAND0325 page 4 status 200 bytes 83178 url https://www.livecharts.co.uk/share_prices/historic-data-HL.-start-120
+CAND0325 no further pagination link
+CAND0325 rows 150 pre 0 status REVIEW_REQUIRED
+CAND0396 page 0 status 200 bytes 82863 url https://www.livecharts.co.uk/share_prices/historic-data-INHC
+CAND0396 page 1 status 200 bytes 82929 url https://www.livecharts.co.uk/share_prices/historic-data-INHC-start-30
+CAND0396 page 2 status 200 bytes 82918 url https://www.livecharts.co.uk/share_prices/historic-data-INHC-start-60
+CAND0396 page 3 status 200 bytes 82869 url https://www.livecharts.co.uk/share_prices/historic-data-INHC-start-90
+CAND0396 page 4 status 200 bytes 82739 url https://www.livecharts.co.uk/share_prices/historic-data-INHC-start-120
+CAND0396 no further pagination link
+CAND0396 rows 150 pre 104 status REVIEW_REQUIRED
+CAND0403 page 0 status 200 bytes 78720 url https://www.livecharts.co.uk/share_prices/historic-data-ROO
+CAND0403 page identity rejected name='' ticker=''
+lookup letter=d status 200 url https://www.livecharts.co.uk/share_prices/company_look_up.php?letter=d bytes 183870
+lookup letter=d does not list Deliveroo
+CAND0468 page 0 status 200 bytes 82947 url https://www.livecharts.co.uk/share_prices/historic-data-SDR
+CAND0468 page 1 status 200 bytes 82968 url https://www.livecharts.co.uk/share_prices/historic-data-SDR-start-30
+CAND0468 page 2 status 200 bytes 82976 url https://www.livecharts.co.uk/share_prices/historic-data-SDR-start-60
+CAND0468 page 3 status 200 bytes 82983 url https://www.livecharts.co.uk/share_prices/historic-data-SDR-start-90
+CAND0468 page 4 status 200 bytes 82811 url https://www.livecharts.co.uk/share_prices/historic-data-SDR-start-120
+CAND0468 no further pagination link
+CAND0468 rows 150 pre 0 status REVIEW_REQUIRED
+CAND0471 page 0 status 200 bytes 83235 url https://www.livecharts.co.uk/share_prices/historic-data-AA4
+CAND0471 page 1 status 200 bytes 83291 url https://www.livecharts.co.uk/share_prices/historic-data-AA4-start-30
+CAND0471 page 2 status 200 bytes 83309 url https://www.livecharts.co.uk/share_prices/historic-data-AA4-start-60
+CAND0471 page 3 status 200 bytes 83295 url https://www.livecharts.co.uk/share_prices/historic-data-AA4-start-90
+CAND0471 page 4 status 200 bytes 83088 url https://www.livecharts.co.uk/share_prices/historic-data-AA4-start-120
+CAND0471 no further pagination link
+CAND0471 rows 150 pre 74 status REVIEW_REQUIRED

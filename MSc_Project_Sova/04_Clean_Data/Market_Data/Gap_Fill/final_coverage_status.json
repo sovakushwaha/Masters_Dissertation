@@ -1,0 +1,19 @@
+{
+  "updated_at": "2026-11-09T21:19:59",
+  "queue_total": 289,
+  "with_at_least_150_pre_day0": 264,
+  "with_at_least_200_pre_day0": 264,
+  "coverage_pct_150": 91.3,
+  "still_unavailable_free_sources": 25,
+  "sources_used": [
+    "LiveCharts deep pagination",
+    "LiveCharts alternate tickers",
+    "Stooq UK bulk zip",
+    "Yahoo Finance"
+  ],
+  "next_options_for_remainders": [
+    "EODHD paid with student discount",
+    "UWS library LSPD/WRDS",
+    "manual Onvista CSV (check venue is LSE not German only)"
+  ]
+}

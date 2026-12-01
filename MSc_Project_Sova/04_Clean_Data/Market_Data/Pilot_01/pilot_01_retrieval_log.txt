@@ -1,0 +1,17 @@
+retrieval_date 2026-11-09
+provider Yahoo Finance
+package yfinance 1.8.0
+membership MSc_Project_Sova/04_Clean_Data/Market_Data/pilot_01_membership.csv
+CAND0002 status NOT_AVAILABLE symbol (none) rows 0
+CAND0003 status NOT_AVAILABLE symbol (none) rows 0
+CAND0023 status NOT_AVAILABLE symbol (none) rows 0
+CAND0136 status NOT_AVAILABLE symbol (none) rows 0
+CAND0150 status NOT_AVAILABLE symbol (none) rows 0
+CAND0225 status NOT_AVAILABLE symbol (none) rows 0
+CAND0264 reused CAND0264_TRB.L_raw.csv status VERIFIED
+CAND0325 status NOT_AVAILABLE symbol (none) rows 0
+CAND0396 status NOT_AVAILABLE symbol (none) rows 0
+CAND0403 status NOT_AVAILABLE symbol (none) rows 0
+CAND0468 status REVIEW_REQUIRED symbol SDR.L rows 0
+CAND0468 empty series was not stored as a raw file
+CAND0471 status NOT_AVAILABLE symbol (none) rows 0
