@@ -22,6 +22,11 @@ import csv
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+# One CSV row as read by csv.DictReader.
+Row = dict[str, str]
+# One output row: text fields plus integer session counts.
+OutputRow = dict[str, str | int]
+
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE_PATH = ROOT / "04_Clean_Data" / "Market_Data_Eligibility" / "provisional_london_market_data_queue.csv"
 QC_REGISTER = ROOT / "04_Clean_Data" / "Market_Data" / "Quality_Audit" / "market_data_quality_register.csv"
@@ -72,7 +77,7 @@ FIELDS = [
 ]
 
 
-def read_dicts(path: Path) -> list[dict]:
+def read_dicts(path: Path) -> list[Row]:
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -99,7 +104,7 @@ def is_closed(day: date) -> bool:
 
 
 def sessions_before(day0: date, count: int) -> list[date]:
-    found = []
+    found: list[date] = []
     cursor = day0 - timedelta(days=1)
     while len(found) < count and cursor.year >= 2015:
         if not is_closed(cursor):
@@ -109,13 +114,13 @@ def sessions_before(day0: date, count: int) -> list[date]:
     return found
 
 
-def load_rows(path: Path) -> list[dict]:
+def load_rows(path: Path) -> list[Row]:
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
 
-def blank_window(row: dict, qc: dict, status: str, note: str) -> dict:
-    record = {field: "" for field in FIELDS}
+def blank_window(row: Row, qc: Row, status: str, note: str) -> OutputRow:
+    record: OutputRow = {field: "" for field in FIELDS}
     record.update({
         "candidate_id": row["candidate_id"],
         "offeree": row["offeree"],
@@ -139,7 +144,7 @@ def main() -> None:
     qc_rows = {row["candidate_id"]: row for row in read_dicts(QC_REGISTER)}
     if len(queue) != 289 or len({row["candidate_id"] for row in queue}) != 289:
         raise SystemExit(f"Queue is not the expected 289 unique IDs: {len(queue)}")
-    output = []
+    output: list[OutputRow] = []
     for row in queue:
         candidate_id = row["candidate_id"]
         qc = qc_rows.get(candidate_id, {})
@@ -166,9 +171,9 @@ def main() -> None:
             ))
             continue
 
-        usable = []
+        usable: list[date] = []
         day0_present = False
-        seen = set()
+        seen: set[date] = set()
         duplicates = 0
         for item in prices:
             item_day = parse_iso(item.get("Date", ""))
@@ -297,14 +302,14 @@ def main() -> None:
         })
 
     from collections import Counter
-    counts = Counter(row["window_status"] for row in output)
+    counts: Counter[str | int] = Counter(row["window_status"] for row in output)
     with OUT_PATH.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(output)
     print("rows", len(output), "unique", len({row["candidate_id"] for row in output}))
     print(dict(counts))
-    long = [row for row in output if row["previous_history_category"] == "HISTORY_200_PLUS"]
+    long: list[OutputRow] = [row for row in output if row["previous_history_category"] == "HISTORY_200_PLUS"]
     print("of 264 long histories", dict(Counter(row["window_status"] for row in long)))
     print("passes", dict(Counter(
         row["window_status"] for row in output if row["previous_internal_qc_status"] == "PASS_INTERNAL_QC"

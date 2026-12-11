@@ -11,6 +11,11 @@ No prices are downloaded and no source file is edited.
 
 from __future__ import annotations
 
+# matplotlib and scipy leave some keyword arguments untyped, so strict
+# checking reports every plotting call as "partially unknown". Silence
+# only that report; all other strict checks stay on.
+# pyright: reportUnknownMemberType=false
+
 import csv
 import sys
 from datetime import date, datetime, timedelta
@@ -19,7 +24,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy import stats
+from matplotlib.axes import Axes
+from matplotlib.patches import Rectangle
+from scipy import stats  # pyright: ignore[reportMissingTypeStubs]
 from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +106,7 @@ VOLUME_FEATURES = ["relative_volume", "log1p_reported_volume"]
 PRICE_VOLUME_MARKET_FEATURES = list(MAIN_FEATURES)
 
 
-def read_dicts(path: Path) -> list[dict]:
+def read_dicts(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -124,12 +131,20 @@ def to_float(value: str) -> float | None:
     return number
 
 
+def required_float(value: str) -> float:
+    """Read a number that an earlier check has already confirmed is present."""
+    number = to_float(value)
+    if number is None:
+        raise ValueError(f"expected a number, found {value!r}")
+    return number
+
+
 def is_closed(day: date) -> bool:
     return day.weekday() >= 5 or day.isoformat() in UK_HOLIDAYS
 
 
 def sessions_before(day0: date, count: int) -> list[date]:
-    found = []
+    found: list[date] = []
     cursor = day0 - timedelta(days=1)
     while len(found) < count and cursor.year >= 2015:
         if not is_closed(cursor):
@@ -153,16 +168,16 @@ def period_for(position: int) -> str:
     return "OUTSIDE"
 
 
-def load_price_map(path: Path) -> dict[date, dict]:
-    grouped: dict[date, list[dict]] = {}
+def load_price_map(path: Path) -> dict[date, dict[str, str]]:
+    grouped: dict[date, list[dict[str, str]]] = {}
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             item_day = parse_iso(row.get("Date", ""))
             if item_day is None:
                 continue
             grouped.setdefault(item_day, []).append(row)
-    cleaned = {}
-    duplicates = []
+    cleaned: dict[date, dict[str, str]] = {}
+    duplicates: list[date] = []
     for item_day, rows in grouped.items():
         if len(rows) > 1:
             signatures = {
@@ -178,12 +193,14 @@ def load_price_map(path: Path) -> dict[date, dict]:
     return cleaned
 
 
-def ohlc_bad(row: dict) -> bool:
+def ohlc_bad(row: dict[str, str]) -> bool:
     high = to_float(row.get("High", ""))
     low = to_float(row.get("Low", ""))
     open_ = to_float(row.get("Open", ""))
     close = to_float(row.get("Close", ""))
-    if None in (high, low, open_, close) or min(high, low, open_, close) <= 0:
+    if high is None or low is None or open_ is None or close is None:
+        return True
+    if min(high, low, open_, close) <= 0:
         return True
     if high + OHLC_TOLERANCE < low:
         return True
@@ -215,7 +232,7 @@ def choose_example(candidate_ids: list[str]) -> str:
     ordered = sorted(candidate_ids)
     return ordered[len(ordered) // 2]
 
-
+# --------model creation for isolation forest-------------
 def fit_forest(frame: pd.DataFrame, features: list[str]) -> tuple[IsolationForest, np.ndarray, np.ndarray]:
     model = IsolationForest(
         n_estimators=N_ESTIMATORS,
@@ -223,20 +240,22 @@ def fit_forest(frame: pd.DataFrame, features: list[str]) -> tuple[IsolationFores
         random_state=RANDOM_STATE,
         n_jobs=1,
     )
+    # -----------Selecting training and evaluation data
     training = frame.loc[frame["period"] == "TRAINING", features].to_numpy(dtype=float)
     evaluation = frame.loc[frame["period"] == "EVENT", features].to_numpy(dtype=float)
     if training.shape != (120, len(features)) or evaluation.shape != (10, len(features)):
         raise ValueError(f"unexpected shape training={training.shape} evaluation={evaluation.shape}")
     if not np.isfinite(training).all() or not np.isfinite(evaluation).all():
         raise ValueError("non-finite model input")
+    # ----------training, scoring and prediction
     model.fit(training)
     scores = -model.decision_function(evaluation)
     flags = (model.predict(evaluation) == -1).astype(int)
     return model, scores, flags
 
 
-def welch_row(candidate_id: str, company: str, reference: np.ndarray, event: np.ndarray) -> dict:
-    row = {
+def welch_row(candidate_id: str, company: str, reference: np.ndarray, event: np.ndarray) -> dict[str, object]:
+    row: dict[str, object] = {
         "candidate_id": candidate_id,
         "company": company,
         "volume_status": VOLUME_LABEL,
@@ -274,10 +293,13 @@ def welch_row(candidate_id: str, company: str, reference: np.ndarray, event: np.
     if reference_variance == 0 and event_variance == 0:
         row["welch_status"] = "UNDEFINED_ZERO_VARIANCE"
         return row
+
+    # ---------------------performing actual welch test ------below in line 658 there is two datasets selection--------
     result = stats.ttest_ind(event, reference, equal_var=False, alternative="greater")
-    statistic = float(result.statistic)
-    p_value = float(result.pvalue)
-    degrees = float(result.df)
+    # scipy ships without type information, so read the result fields by name.
+    statistic = float(getattr(result, "statistic"))
+    p_value = float(getattr(result, "pvalue"))
+    degrees = float(getattr(result, "df"))
     if not np.isfinite(statistic) or not np.isfinite(p_value):
         row["welch_status"] = "UNDEFINED_TEST_STATISTIC"
         return row
@@ -289,12 +311,13 @@ def welch_row(candidate_id: str, company: str, reference: np.ndarray, event: np.
     return row
 
 
-def shade_periods(axis, dates: list[pd.Timestamp], positions: list[int]) -> None:
+def shade_periods(axis: Axes, dates: list[pd.Timestamp], positions: list[int]) -> None:
     spans = [("WARMUP", "#d9d9d9"), ("TRAINING", "#c6dbef"), ("REFERENCE", "#fdd0a2"), ("EVENT", "#fcbba1")]
     for name, colour in spans:
         chosen = [dates[i] for i, position in enumerate(positions) if period_for(position) == name]
         if chosen:
-            axis.axvspan(min(chosen), max(chosen), color=colour, alpha=0.35, label=name.title())
+            # matplotlib accepts dates here, although its type hints only list float.
+            axis.axvspan(min(chosen), max(chosen), color=colour, alpha=0.35, label=name.title())  # pyright: ignore[reportArgumentType]
 
 
 def main() -> None:
@@ -308,7 +331,7 @@ def main() -> None:
     if len(queue) != 289 or len({row["candidate_id"] for row in queue}) != 289:
         raise SystemExit("The queue does not contain 289 unique candidate IDs.")
 
-    manifest = []
+    manifest: list[dict[str, str]] = []
     prepared: dict[str, pd.DataFrame] = {}
     for row in queue:
         candidate_id = row["candidate_id"]
@@ -318,7 +341,7 @@ def main() -> None:
             raise SystemExit(f"{candidate_id} Day 0 does not match the queue.")
         identity = identity_status(candidate_id, quality.get("identity_evidence_level", ""))
         special = "YES" if candidate_id in SPECIAL_EVENT_HOLD or quality.get("special_event_review_flag") == "YES" else "NO"
-        record = {
+        record: dict[str, str] = {
             "candidate_id": candidate_id,
             "company": row["offeree"],
             "verified_day0": row["verified_day0"],
@@ -378,6 +401,8 @@ def main() -> None:
             continue
 
         day0 = parse_iso(row["verified_day0"])
+        if day0 is None:
+            raise SystemExit(f"{candidate_id} has an unreadable verified Day 0.")
         path = ROOT / quality["processed_source_path"]
         try:
             prices = load_price_map(path)
@@ -397,7 +422,7 @@ def main() -> None:
             record["notes"] = f"Missing {len(missing)} of the 171 sessions from Day -171 to Day -1."
             manifest.append(record)
             continue
-        selected = []
+        selected: list[tuple[int, date, dict[str, str]]] = []
         for offset, item_day in enumerate(expected):
             position = LAG_POSITION + offset
             price_row = prices[item_day]
@@ -412,7 +437,8 @@ def main() -> None:
         if not selected:
             manifest.append(record)
             continue
-        closes = [to_float(item[2]["Close"]) for item in selected]
+        # ohlc_bad has already rejected any missing or non-positive close.
+        closes = [required_float(item[2]["Close"]) for item in selected]
         scale_break = ""
         for earlier, later, left, right in zip(selected, selected[1:], closes, closes[1:]):
             if left in (None, 0) or right in (None, 0):
@@ -429,11 +455,15 @@ def main() -> None:
             manifest.append(record)
             continue
 
-        feature_rows = []
-        returns = [np.nan]
+# ----------7 featuresssssssssssssss
+
+
+        feature_rows: list[dict[str, object]] = []
+        returns: list[float] = [np.nan]
+# -----------1st daily return-------
         for index in range(1, len(selected)):
             returns.append((closes[index] - closes[index - 1]) / closes[index - 1])
-        volumes = []
+        volumes: list[float] = []
         for position, item_day, price_row in selected:
             volume = to_float(price_row.get("Volume", ""))
             volumes.append(np.nan if volume is None else volume)
@@ -450,17 +480,20 @@ def main() -> None:
         feature_rows = []
         for index, (position, item_day, price_row) in enumerate(selected):
             close = closes[index]
-            high = to_float(price_row["High"])
-            low = to_float(price_row["Low"])
+            high = required_float(price_row["High"])
+            low = required_float(price_row["Low"])
             volume = volumes[index]
             daily_return = returns[index]
+# -----------4th rolling volatility-------
             prior_returns = [value for value in returns[max(0, index - VOL_LOOKBACK):index] if np.isfinite(value)]
             volatility = float(np.std(prior_returns, ddof=1)) if len(prior_returns) == VOL_LOOKBACK else np.nan
+# -----------5th relative volume-------
             prior_volumes = [value for value in volumes[max(0, index - VOL_LOOKBACK):index] if np.isfinite(value)]
             if len(prior_volumes) == VOL_LOOKBACK and float(np.mean(prior_volumes)) > 0 and np.isfinite(volume):
                 relative_volume = float(volume / np.mean(prior_volumes))
             else:
                 relative_volume = np.nan
+# -----------6th log1p reported volume-------
             log_volume = float(np.log1p(volume)) if np.isfinite(volume) and volume >= 0 else np.nan
             feature_rows.append({
                 "candidate_id": candidate_id,
@@ -471,7 +504,9 @@ def main() -> None:
                 "period": period_for(position),
                 "close": close,
                 "daily_return": daily_return,
+# -----------2nd absolute daily return-------
                 "absolute_daily_return": abs(daily_return) if np.isfinite(daily_return) else np.nan,
+# -----------3rd high low range-------
                 "high_low_range": (high - low) / close,
                 "rolling_volatility": volatility,
                 "reported_volume": volume,
@@ -488,6 +523,7 @@ def main() -> None:
             record["hold_reason"] = "LISTING_SEGMENT_MISSING"
             manifest.append(record)
             continue
+# -----------7th market adjusted return-------
         frame = apply_market_adjusted_column(
             frame,
             listing[candidate_id]["benchmark_ticker"],
@@ -534,8 +570,8 @@ def main() -> None:
     price_example = choose_example(price_ids)
     volume_example = choose_example(volume_ids) if volume_ids else ""
 
-    assignments = []
-    feature_frames = []
+    assignments: list[dict[str, object]] = []
+    feature_frames: list[pd.DataFrame] = []
     for candidate_id in price_ids:
         frame = prepared[candidate_id]
         feature_frames.append(frame)
@@ -554,9 +590,9 @@ def main() -> None:
     if (pd.to_datetime(features["trading_date"]) >= pd.to_datetime(features["verified_day0"])).any():
         raise SystemExit("A modelling date is not before Day 0.")
 
-    score_rows = []
-    summary_rows = []
-    failures = []
+    score_rows: list[dict[str, object]] = []
+    summary_rows: list[dict[str, object]] = []
+    failures: list[dict[str, str]] = []
     for candidate_id in price_ids:
         frame = prepared[candidate_id].sort_values("relative_session")
         company = frame["company"].iloc[0]
@@ -573,7 +609,7 @@ def main() -> None:
                 })
         for variant, columns in variants:
             try:
-                model, scores, flags = fit_forest(frame, columns)
+                _model, scores, flags = fit_forest(frame, columns)
             except ValueError as exc:
                 failures.append({"candidate_id": candidate_id, "model_variant": variant, "reason": str(exc)})
                 continue
@@ -621,8 +657,8 @@ def main() -> None:
                 "benchmark_ticker": listing.get(candidate_id, {}).get("benchmark_ticker", ""),
                 "features": "|".join(columns),
             })
-
-    welch_rows = []
+# -------------------Welch test for volume change between reference and event periods-------------------------- 
+    welch_rows: list[dict[str, object]] = []
     for candidate_id in manifest_frame.loc[manifest_frame["welch_included"] == "YES", "candidate_id"]:
         frame = prepared[candidate_id]
         reference = frame.loc[frame["period"] == "REFERENCE", "reported_volume"].to_numpy(dtype=float)
@@ -659,6 +695,8 @@ def main() -> None:
 
     manifest_frame.to_csv(RESULT_DIR / "exploratory_input_manifest.csv", index=False)
     assignments_frame.to_csv(RESULT_DIR / "event_window_assignments.csv", index=False)
+
+    # ----------------this line saves those main final data to csv which is in 06_results/exploratory_model_01--------------------------
     features.to_csv(RESULT_DIR / "exploratory_daily_features.csv", index=False)
     scores.to_csv(RESULT_DIR / "isolation_forest_daily_scores.csv", index=False)
     summaries.to_csv(RESULT_DIR / "isolation_forest_event_summary.csv", index=False)
@@ -676,7 +714,14 @@ def main() -> None:
     print(manifest_frame["hold_reason"].replace("", "INCLUDED").value_counts().to_string())
 
 
-def write_figures(features, scores, welch, summaries, price_example, volume_example) -> None:
+def write_figures(
+    features: pd.DataFrame,
+    scores: pd.DataFrame,
+    welch: pd.DataFrame,
+    summaries: pd.DataFrame,
+    price_example: str,
+    volume_example: str,
+) -> None:
     plt.rcParams.update({"font.size": 10, "axes.titlesize": 12})
     example = features[features["candidate_id"] == price_example].sort_values("relative_session")
     plot_frame = example[example["period"] != "LAG_CLOSE"]
@@ -689,7 +734,7 @@ def write_figures(features, scores, welch, summaries, price_example, volume_exam
     axis.set_ylabel("Provider close (unit not confirmed on the source page)")
     axis.annotate(
         f"Day 0 {example['verified_day0'].iloc[0]} excluded",
-        xy=(dates.iloc[-1], plot_frame["close"].iloc[-1]),
+        xy=(dates.iloc[-1], plot_frame["close"].iloc[-1]),  # pyright: ignore[reportArgumentType]
         xytext=(10, 12),
         textcoords="offset points",
         fontsize=8,
@@ -697,7 +742,7 @@ def write_figures(features, scores, welch, summaries, price_example, volume_exam
     axis.legend(loc="upper left", frameon=False)
     figure.text(0.01, 0.01, "Source: saved LiveCharts or Stooq file selected by the earlier audit. No post-Day-0 price is plotted.", fontsize=8)
     figure.tight_layout(rect=(0, 0.03, 1, 1))
-    figure.savefig(FIGURE_DIR / "figure_01_event_centred_price.png", dpi=150)
+    figure.savefig(FIGURE_DIR / "figure_01_event_centred_price.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
     figure, axis = plt.subplots(figsize=(10, 5.5))
@@ -715,7 +760,7 @@ def write_figures(features, scores, welch, summaries, price_example, volume_exam
     axis.legend(frameon=False)
     figure.text(0.01, 0.01, "Score = negative scikit-learn decision function. The volume variant is not confirmed share volume.", fontsize=8)
     figure.tight_layout(rect=(0, 0.04, 1, 1))
-    figure.savefig(FIGURE_DIR / "figure_02_isolation_forest_scores.png", dpi=150)
+    figure.savefig(FIGURE_DIR / "figure_02_isolation_forest_scores.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
     volume_case = features[features["candidate_id"] == volume_example].sort_values("relative_session")
@@ -728,14 +773,14 @@ def write_figures(features, scores, welch, summaries, price_example, volume_exam
     axis.set_ylabel("Provider-reported volume (not verified as shares traded)")
     axis.legend(
         handles=[
-            plt.Rectangle((0, 0), 1, 1, color="#fd8d3c", label="Reference, Day -30 to -11"),
-            plt.Rectangle((0, 0), 1, 1, color="#cb181d", label="Pre-announcement, Day -10 to -1"),
+            Rectangle((0, 0), 1, 1, color="#fd8d3c", label="Reference, Day -30 to -11"),
+            Rectangle((0, 0), 1, 1, color="#cb181d", label="Pre-announcement, Day -10 to -1"),
         ],
         frameon=False,
     )
     figure.text(0.01, 0.01, "LiveCharts volume semantics are unverified. This chart is a proxy demonstration.", fontsize=8)
     figure.tight_layout(rect=(0, 0.04, 1, 1))
-    figure.savefig(FIGURE_DIR / "figure_03_reported_volume.png", dpi=150)
+    figure.savefig(FIGURE_DIR / "figure_03_reported_volume.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
     price_summary = summaries[summaries["model_variant"] == "PRICE_ONLY"]
@@ -755,16 +800,22 @@ def write_figures(features, scores, welch, summaries, price_example, volume_exam
     figure.suptitle("Exploratory event-level summary, not detection accuracy")
     figure.text(0.01, 0.01, "No insider-trading labels are available. Flags are not true-positive counts.", fontsize=8)
     figure.tight_layout(rect=(0, 0.04, 1, 0.94))
-    figure.savefig(FIGURE_DIR / "figure_04_exploratory_event_summary.png", dpi=150)
+    figure.savefig(FIGURE_DIR / "figure_04_exploratory_event_summary.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
 
-def write_report(manifest, summaries, welch, failures, price_example, volume_example) -> None:
+def write_report(
+    manifest: pd.DataFrame,
+    summaries: pd.DataFrame,
+    welch: pd.DataFrame,
+    failures: list[dict[str, str]],
+    price_example: str,
+    volume_example: str,
+) -> None:
     holds = manifest.loc[manifest["price_model_included"] == "NO", "hold_reason"].value_counts()
     price_n = int((summaries["model_variant"] == "PRICE_ONLY").sum())
     volume_n = int((summaries["model_variant"] == "PRICE_AND_VOLUME_PROXY").sum())
     price = summaries[summaries["model_variant"] == "PRICE_ONLY"]
-    volume = summaries[summaries["model_variant"] == "PRICE_AND_VOLUME_PROXY"]
     calculated = welch[welch["welch_status"] == "CALCULATED"].copy()
     undefined = int((welch["welch_status"] != "CALCULATED").sum()) if not welch.empty else 0
     flagged = int((price["any_flag"] == "YES").sum()) if not price.empty else 0

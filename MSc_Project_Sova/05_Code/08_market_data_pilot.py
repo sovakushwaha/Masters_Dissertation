@@ -13,9 +13,13 @@ import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 
 import pandas as pd
-import yfinance as yf
+import yfinance as yf  # pyright: ignore[reportMissingTypeStubs]
+
+# A symbol choice or QC summary: field name -> value (text, counts or a DataFrame).
+Record = dict[str, Any]
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMBERSHIP = ROOT / "04_Clean_Data" / "Market_Data" / "pilot_01_membership.csv"
@@ -59,7 +63,7 @@ def hypotheses(tidm: str) -> list[str]:
         ordered = [tidm + "L", tidm + ".L"]
     else:
         ordered = [tidm + ".L"]
-    seen = []
+    seen: list[str] = []
     for symbol in ordered:
         if symbol not in seen:
             seen.append(symbol)
@@ -90,7 +94,7 @@ def provider_identity(symbol: str) -> tuple[str, str]:
     returned = ""
     provider_name = ""
     try:
-        info = ticker.info or {}
+        info = cast("dict[str, Any]", ticker.info or {})  # pyright: ignore[reportUnknownMemberType]
         returned = str(info.get("symbol") or "")
         provider_name = str(info.get("longName") or info.get("shortName") or "")
     except Exception as exc:  # noqa: BLE001
@@ -105,7 +109,7 @@ def session_dates(frame: pd.DataFrame) -> pd.Series:
     if isinstance(index, pd.DatetimeIndex):
         if index.tz is not None:
             index = index.tz_convert("Europe/London")
-        return pd.Series(index.date, index=frame.index).map(lambda value: value.isoformat())
+        return pd.Series(index.date, index=frame.index).map(lambda value: value.isoformat())  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownLambdaType]
     # Raw files store London midnight with mixed BST/GMT offsets. The calendar
     # date is the first ten characters. Parsing the offset again mixes time zones.
     return pd.Series(index.astype(str), index=frame.index).str.slice(0, 10)
@@ -113,15 +117,15 @@ def session_dates(frame: pd.DataFrame) -> pd.Series:
 
 def download_history(symbol: str, start: str, end: str) -> pd.DataFrame:
     ticker = yf.Ticker(symbol)
-    frame = ticker.history(start=start, end=end, auto_adjust=False, actions=True)
+    frame = cast("pd.DataFrame | None", ticker.history(start=start, end=end, auto_adjust=False, actions=True))  # pyright: ignore[reportUnknownMemberType]
     if frame is None or frame.empty:
         return pd.DataFrame()
     return frame
 
 
-def choose_symbol(offeree: str, tidm: str, start: str, end: str) -> dict:
-    attempts = []
-    identified_empty = None
+def choose_symbol(offeree: str, tidm: str, start: str, end: str) -> Record:
+    attempts: list[str] = []
+    identified_empty: Record | None = None
     for symbol in hypotheses(tidm):
         returned, provider_name = provider_identity(symbol)
         matched = name_matches(offeree, provider_name)
@@ -177,11 +181,11 @@ def choose_symbol(offeree: str, tidm: str, start: str, end: str) -> dict:
 
 
 def weekday_gaps(dates: list[str]) -> list[str]:
-    gaps = []
+    gaps: list[str] = []
     parsed = [datetime.strptime(value, "%Y-%m-%d").date() for value in dates]
     for earlier, later in zip(parsed, parsed[1:]):
         cursor = earlier + timedelta(days=1)
-        missing = []
+        missing: list[str] = []
         while cursor < later:
             iso = cursor.isoformat()
             if cursor.weekday() < 5 and iso not in UK_HOLIDAYS:
@@ -192,9 +196,9 @@ def weekday_gaps(dates: list[str]) -> list[str]:
     return gaps
 
 
-def qc_frame(frame: pd.DataFrame, day0: str) -> tuple[pd.DataFrame, dict]:
+def qc_frame(frame: pd.DataFrame, day0: str) -> tuple[pd.DataFrame, Record]:
     processed = frame.copy()
-    processed.insert(0, "session_date", session_dates(processed).values)
+    processed.insert(0, "session_date", session_dates(processed).values)  # pyright: ignore[reportArgumentType]
     processed = processed.reset_index(drop=True)
     processed["session_date"] = processed["session_date"].astype(str)
     duplicate_count = int(processed["session_date"].duplicated().sum())
@@ -247,7 +251,7 @@ def qc_frame(frame: pd.DataFrame, day0: str) -> tuple[pd.DataFrame, dict]:
             ((trio["Close"] < trio["Low"] - tolerance) | (trio["Close"] > trio["High"] + tolerance)).sum()
         )
 
-    split_notes = []
+    split_notes: list[str] = []
     if "Stock Splits" in processed.columns:
         splits = processed["Stock Splits"].fillna(0)
         split_rows = processed.loc[~splits.isin([0, 1.0]), "session_date"].tolist()
@@ -272,7 +276,7 @@ def qc_frame(frame: pd.DataFrame, day0: str) -> tuple[pd.DataFrame, dict]:
                 break
 
     gaps = weekday_gaps(processed["session_date"].tolist())
-    issues = []
+    issues: list[str] = []
     if duplicate_count:
         issues.append(f"duplicate dates {duplicate_count}")
     if not day0_present and day0_expected:
@@ -299,7 +303,7 @@ def qc_frame(frame: pd.DataFrame, day0: str) -> tuple[pd.DataFrame, dict]:
         issues.append(f"pre-Day-0 sessions {usable_count} below 150")
 
     status = "PASS" if not issues else "REVIEW_REQUIRED"
-    summary = {
+    summary: Record = {
         "first_date": processed["session_date"].iloc[0] if len(processed) else "",
         "last_date": processed["session_date"].iloc[-1] if len(processed) else "",
         "total_rows": int(len(processed)),
@@ -342,8 +346,8 @@ def main() -> int:
         f"package yfinance {yf.__version__}",
         f"membership {MEMBERSHIP}",
     ]
-    mapping_rows = []
-    summary_rows = []
+    mapping_rows: list[Record] = []
+    summary_rows: list[Record] = []
 
     for member in members:
         candidate_id = member["candidate_id"]
@@ -367,7 +371,7 @@ def main() -> int:
             else:
                 status = "REVIEW_REQUIRED"
                 notes = "Reused existing raw file. Provider name was not confirmed on rerun."
-            choice = {
+            choice: Record = {
                 "symbol": symbol,
                 "returned_symbol": returned or symbol,
                 "provider_name": provider_name,
@@ -472,12 +476,12 @@ def main() -> int:
             "pilot_qc_status": summary["pilot_qc_status"],
         })
 
-    mapping_fields = list(mapping_rows[0].keys())
+    mapping_fields: list[str] = list(mapping_rows[0].keys())
     with MAPPING_PATH.open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=mapping_fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(mapping_rows)
-    summary_fields = list({key for row in summary_rows for key in row.keys()})
+    summary_fields: list[str] = list({key for row in summary_rows for key in row.keys()})
     preferred = [
         "candidate_id", "offeree", "verified_market", "historical_tidm", "vendor_symbol",
         "verified_day0", "retrieval_result", "first_date", "last_date", "total_rows",

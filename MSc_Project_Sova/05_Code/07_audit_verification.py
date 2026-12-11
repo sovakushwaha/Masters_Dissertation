@@ -5,6 +5,8 @@ This script does not edit the register, assign Day 0, decide market scope,
 or decide final eligibility. It prints deterministic findings only.
 """
 
+from __future__ import annotations
+
 import csv
 import re
 import sys
@@ -29,15 +31,15 @@ LATER = [
 ]
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     path = Path(argv[1]) if argv and len(argv) > 1 else DEFAULT_REGISTER
     with path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
-    findings = []
+    findings: list[str] = []
     ids = [row["candidate_id"] for row in rows]
     if len(rows) != 310 or len(set(ids)) != 310:
         findings.append(f"identity: rows {len(rows)}, unique {len(set(ids))}")
-    status = Counter(row["verification_overall_status"] for row in rows)
+    status: Counter[str] = Counter(row["verification_overall_status"] for row in rows)
     print("status", dict(status))
     for field in LATER:
         print(field, dict(Counter(row[field] for row in rows)))
@@ -67,11 +69,11 @@ def main(argv=None):
         day = row["verified_day0"].strip()
         if day and datetime.strptime(day, "%Y-%m-%d").weekday() >= 5:
             findings.append(f"{row['candidate_id']}: Day 0 {day} falls on a weekend")
-    repeated = defaultdict(list)
+    repeated: defaultdict[str, list[str]] = defaultdict(list)
     for row in rows:
         name = row["offeree"].strip().lower()
         repeated[name].append(row["candidate_id"])
-    repeats = {name: ids_ for name, ids_ in repeated.items() if len(ids_) > 1}
+    repeats: dict[str, list[str]] = {name: ids_ for name, ids_ in repeated.items() if len(ids_) > 1}
     print("repeated_offeree", dict(repeats))
     print("review_rows")
     for row in rows:
@@ -83,7 +85,7 @@ def main(argv=None):
                 row["verified_day0"] or "(blank)",
                 row["verified_market"],
             )
-    odd_isin = [
+    odd_isin: list[str] = [
         row["candidate_id"]
         for row in rows
         if row["isin"].strip() and not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", row["isin"].strip())

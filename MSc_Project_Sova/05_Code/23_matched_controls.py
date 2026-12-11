@@ -13,11 +13,12 @@ import csv
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy import stats
+from scipy import stats  # pyright: ignore[reportMissingTypeStubs]
 from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,8 +87,13 @@ UK_HOLIDAYS = {
     "2026-08-31", "2026-12-25", "2026-12-28",
 }
 
+# One CSV row as read by csv.DictReader.
+Row = dict[str, str]
+# One output row whose values mix text, numbers and dates.
+Record = dict[str, Any]
 
-def read_dicts(path: Path) -> list[dict]:
+
+def read_dicts(path: Path) -> list[Row]:
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -117,7 +123,7 @@ def is_london_session(day: date) -> bool:
 
 
 def london_calendar(start: date, end: date) -> list[date]:
-    days = []
+    days: list[date] = []
     cursor = start
     while cursor <= end:
         if is_london_session(cursor):
@@ -126,27 +132,27 @@ def london_calendar(start: date, end: date) -> list[date]:
     return days
 
 
-def ohlc_ok(row: dict) -> bool:
+def ohlc_ok(row: Row) -> bool:
     high = to_float(row.get("High", ""))
     low = to_float(row.get("Low", ""))
     open_ = to_float(row.get("Open", ""))
     close = to_float(row.get("Close", ""))
-    if None in (high, low, open_, close) or min(high, low, open_, close) <= 0:
+    if None in (high, low, open_, close) or min(cast(float, high), cast(float, low), cast(float, open_), cast(float, close)) <= 0:
         return False
-    if high + OHLC_TOLERANCE < low:
+    if cast(float, high) + OHLC_TOLERANCE < cast(float, low):
         return False
-    return all(low - OHLC_TOLERANCE <= probe <= high + OHLC_TOLERANCE for probe in (open_, close))
+    return all(cast(float, low) - OHLC_TOLERANCE <= probe <= cast(float, high) + OHLC_TOLERANCE for probe in cast(tuple[float, float], (open_, close)))
 
 
-def load_prices(path: Path) -> dict[date, dict]:
-    grouped: dict[date, list[dict]] = {}
+def load_prices(path: Path) -> dict[date, Row]:
+    grouped: dict[date, list[Row]] = {}
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             item_day = parse_iso(row.get("Date", ""))
             if item_day is None:
                 continue
             grouped.setdefault(item_day, []).append(row)
-    cleaned = {}
+    cleaned: dict[date, Row] = {}
     for item_day, rows in grouped.items():
         if len(rows) > 1:
             signatures = {
@@ -173,7 +179,7 @@ def period_for(position: int) -> str:
     return "OUTSIDE"
 
 
-def scale_break(usable: dict[date, dict], window_days: list[date]) -> bool:
+def scale_break(usable: dict[date, Row], window_days: list[date]) -> bool:
     closes = [to_float(usable[item]["Close"]) for item in window_days]
     for left, right in zip(closes, closes[1:]):
         if left in (None, 0) or right in (None, 0):
@@ -184,17 +190,17 @@ def scale_break(usable: dict[date, dict], window_days: list[date]) -> bool:
     return False
 
 
-def build_frame(candidate_id: str, company: str, day0: date, anchor: date, rows: list[tuple[int, date, dict]]) -> pd.DataFrame:
-    closes = [to_float(item[2]["Close"]) for item in rows]
-    volumes = [to_float(item[2].get("Volume", "")) for item in rows]
+def build_frame(candidate_id: str, company: str, day0: date, anchor: date, rows: list[tuple[int, date, Row]]) -> pd.DataFrame:
+    closes = cast(list[float], [to_float(item[2]["Close"]) for item in rows])
+    volumes = cast(list[float], [to_float(item[2].get("Volume", "")) for item in rows])
     returns = [np.nan]
     for index in range(1, len(rows)):
         returns.append((closes[index] - closes[index - 1]) / closes[index - 1])
-    built = []
+    built: list[Record] = []
     for index, (position, item_day, price_row) in enumerate(rows):
         close = closes[index]
-        high = to_float(price_row["High"])
-        low = to_float(price_row["Low"])
+        high = cast(float, to_float(price_row["High"]))
+        low = cast(float, to_float(price_row["Low"]))
         volume = volumes[index]
         daily_return = returns[index]
         prior_returns = [value for value in returns[max(0, index - VOL_LOOKBACK):index] if np.isfinite(value)]
@@ -230,7 +236,7 @@ def build_frame(candidate_id: str, company: str, day0: date, anchor: date, rows:
 
 def volume_problem(frame: pd.DataFrame) -> str:
     model_frame = frame[frame["period"].isin(["TRAINING", "EVENT"])]
-    analytical = frame.loc[frame["period"].isin(["TRAINING", "REFERENCE", "EVENT"]), "reported_volume"].to_numpy(dtype=float)
+    analytical: np.ndarray[Any, np.dtype[np.float64]] = frame.loc[frame["period"].isin(["TRAINING", "REFERENCE", "EVENT"]), "reported_volume"].to_numpy(dtype=float)
     if not np.isfinite(analytical).all() or (analytical < 0).any():
         return "RELATIVE_VOLUME_UNDEFINED"
     if bool((np.abs(analytical - np.round(analytical)) > 1e-6).any()):
@@ -244,7 +250,7 @@ def volume_problem(frame: pd.DataFrame) -> str:
     return ""
 
 
-def welch_values(reference: np.ndarray, event: np.ndarray) -> dict:
+def welch_values(reference: np.ndarray, event: np.ndarray) -> dict[str, str]:
     row = {
         "welch_status": "",
         "welch_t_statistic": "",
@@ -260,7 +266,7 @@ def welch_values(reference: np.ndarray, event: np.ndarray) -> dict:
     if float(np.var(reference, ddof=1)) == 0 and float(np.var(event, ddof=1)) == 0:
         row["welch_status"] = "UNDEFINED_ZERO_VARIANCE"
         return row
-    result = stats.ttest_ind(event, reference, equal_var=False, alternative="greater")
+    result = cast(Any, stats.ttest_ind(event, reference, equal_var=False, alternative="greater"))  # pyright: ignore[reportUnknownMemberType]
     statistic = float(result.statistic)
     p_value = float(result.pvalue)
     if not np.isfinite(statistic) or not np.isfinite(p_value):
@@ -295,8 +301,8 @@ def fit_forest(frame: pd.DataFrame, features: list[str]) -> tuple[np.ndarray, np
     return scores, flags
 
 
-def older_price_files(candidate_ids: set[str]) -> dict[str, list[dict]]:
-    found: dict[str, list[dict]] = {item: [] for item in candidate_ids}
+def older_price_files(candidate_ids: set[str]) -> dict[str, list[Record]]:
+    found: dict[str, list[Record]] = {item: [] for item in candidate_ids}
     roots = [ROOT / "03_Raw_Data" / "Market_Data", ROOT / "04_Clean_Data" / "Market_Data"]
     for root in roots:
         if not root.exists():
@@ -348,9 +354,9 @@ def write_figure(comparison: pd.DataFrame) -> None:
         ("price_only", "Price-only\nIsolation Forest"),
         ("welch", "Welch volume test"),
     ]
-    takeover_rates = []
-    earlier_rates = []
-    annotations = []
+    takeover_rates: list[float] = []
+    earlier_rates: list[float] = []
+    annotations: list[tuple[int, int, int]] = []
     for key, _label in order:
         counts = pair_counts(comparison[f"event_{key}_flag"], comparison[f"control_{key}_flag"])
         total = counts["pairs"]
@@ -358,21 +364,21 @@ def write_figure(comparison: pd.DataFrame) -> None:
         earlier_rates.append(100 * counts["earlier_flagged"] / total)
         annotations.append((counts["takeover_flagged"], counts["earlier_flagged"], total))
     positions = np.arange(len(order))
-    figure, axis = plt.subplots(figsize=(9.5, 5.8))
+    figure, axis = plt.subplots(figsize=(9.5, 5.8))  # pyright: ignore[reportUnknownMemberType]
     width = 0.36
-    takeover_bars = axis.bar(positions - width / 2, takeover_rates, width, color="#08306b", label="Takeover window")
-    earlier_bars = axis.bar(positions + width / 2, earlier_rates, width, color="#a50f15", label="Earlier comparison window")
+    takeover_bars = axis.bar(positions - width / 2, takeover_rates, width, color="#08306b", label="Takeover window")  # pyright: ignore[reportUnknownMemberType]
+    earlier_bars = axis.bar(positions + width / 2, earlier_rates, width, color="#a50f15", label="Earlier comparison window")  # pyright: ignore[reportUnknownMemberType]
     axis.set_xticks(positions)
     axis.set_xticklabels([label for _key, label in order])
-    axis.set_ylabel("Share of matched companies flagged (%)")
+    axis.set_ylabel("Share of matched companies flagged (%)")  # pyright: ignore[reportUnknownMemberType]
     axis.set_ylim(0, 100)
-    axis.set_title("Provisional flag rates for the same companies")
-    axis.legend(frameon=False)
+    axis.set_title("Provisional flag rates for the same companies")  # pyright: ignore[reportUnknownMemberType]
+    axis.legend(frameon=False)  # pyright: ignore[reportUnknownMemberType]
     for bars, series in ((takeover_bars, 0), (earlier_bars, 1)):
-        for bar, item in zip(bars, annotations):
+        for bar, item in zip(bars, annotations):  # pyright: ignore[reportUnknownVariableType]
             count = item[series]
-            axis.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.5, str(count), ha="center", va="bottom", fontsize=8)
-    figure.text(
+            axis.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1.5, str(count), ha="center", va="bottom", fontsize=8)  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+    figure.text(  # pyright: ignore[reportUnknownMemberType]
         0.01,
         0.01,
         "Caption: rates use only companies with both a saved takeover result and a provisional earlier window.\n"
@@ -381,8 +387,8 @@ def write_figure(comparison: pd.DataFrame) -> None:
         fontsize=8,
     )
     figure.tight_layout(rect=(0, 0.12, 1, 1))
-    figure.savefig(FIGURES / "figure_01_matched_flag_rates.png", dpi=150)
-    plt.close(figure)
+    figure.savefig(FIGURES / "figure_01_matched_flag_rates.png", dpi=150)  # pyright: ignore[reportUnknownMemberType, reportArgumentType]
+    plt.close(figure)  # pyright: ignore[reportUnknownMemberType]
 
 
 def write_report(selected: pd.DataFrame, overlap: pd.DataFrame, comparison: pd.DataFrame, older_notes: list[str]) -> None:
@@ -521,7 +527,7 @@ def main() -> None:
     quality = {row["candidate_id"]: row for row in read_dicts(QUALITY)}
     register = read_dicts(REGISTER)
     by_isin: dict[str, list[tuple[str, date]]] = {}
-    isin_of = {}
+    isin_of: dict[str, str] = {}
     for row in register:
         isin = (row.get("isin") or "").strip().upper()
         isin_of[row["candidate_id"]] = isin
@@ -538,22 +544,22 @@ def main() -> None:
     benchmark_returns = load_benchmark_returns()
     older = older_price_files(eligible_ids)
 
-    selection_rows = []
-    overlap_rows = []
-    score_rows = []
-    result_rows = []
+    selection_rows: list[Record] = []
+    overlap_rows: list[Record] = []
+    score_rows: list[Record] = []
+    result_rows: list[Record] = []
     older_case_count = 0
-    older_examples = []
+    older_examples: list[str] = []
 
     for event in modelled.to_dict("records"):
-        candidate_id = event["candidate_id"]
+        candidate_id: str = event["candidate_id"]
         if candidate_id not in eligible_ids:
             continue
-        company = event["company"]
+        company: str = event["company"]
         day0 = parse_iso(event["verified_day0"])
         source = quality.get(candidate_id, {}).get("processed_source_path", "")
         path = ROOT / source if source else None
-        base = {
+        base: dict[str, str] = {
             "candidate_id": candidate_id,
             "company": company,
             "verified_day0": event["verified_day0"],
@@ -573,7 +579,7 @@ def main() -> None:
         for item in calendar:
             prefix.append(prefix[-1] + (1 if item in usable else 0))
         day0_index = index_of[day0]
-        valid = []
+        valid: list[int] = []
         for anchor_index in range(PRIOR_SESSIONS, day0_index):
             start = anchor_index - PRIOR_SESSIONS
             if prefix[anchor_index] - prefix[start] != PRIOR_SESSIONS:
@@ -696,7 +702,7 @@ def main() -> None:
             "control_label": CONTROL_LABEL,
         })
 
-        variant_results = {}
+        variant_results: dict[str, Record] = {}
         variants = [("PRICE_ONLY", PRICE_FEATURES)]
         if training_event_market_adjusted_complete(frame):
             variants.append(("PRICE_AND_VOLUME_PROXY", PRICE_VOLUME_MARKET_FEATURES))
@@ -710,7 +716,7 @@ def main() -> None:
                     "trading_date": item.trading_date,
                     "verified_day0": day0.isoformat(),
                     "control_anchor": anchor.isoformat(),
-                    "relative_session": int(item.relative_session),
+                    "relative_session": int(cast(int, item.relative_session)),
                     "model_variant": variant,
                     "anomaly_score": float(score),
                     "anomaly_flag": "YES" if flag == 1 else "NO",

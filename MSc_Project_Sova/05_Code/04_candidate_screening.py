@@ -5,10 +5,13 @@ candidate for the next screening stage. It does not recalculate links,
 verify Day 0, or decide final eligibility.
 """
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 
 
@@ -18,6 +21,9 @@ LINKAGE_CSV = OUTPUT_DIRECTORY / "candidate_lifecycle_linkage_review.csv"
 REGISTER_CSV = OUTPUT_DIRECTORY / "candidate_screening_register.csv"
 SUMMARY_PATH = OUTPUT_DIRECTORY / "SCREENING_REGISTER_SUMMARY.md"
 MASTER_CSV = PROJECT_ROOT / "02_Takeover_Events" / "takeover_events_master.csv"
+
+# One CSV row as csv.DictReader returns it, or one register row to write.
+Row = dict[str, str]
 
 CAPITAL_REDUCTION_COMMENCEMENT = "Capital reduction and tender offer"
 HYDROGEN_REVIEW_CANDIDATE_ID = "CAND0070"
@@ -93,7 +99,7 @@ PROTECTED_INPUTS = [
 ]
 
 
-def sha256_checksum(file_path):
+def sha256_checksum(file_path: Path) -> str:
     """Return the SHA-256 checksum of a file without changing it."""
     digest = hashlib.sha256()
     with file_path.open("rb") as file_handle:
@@ -102,18 +108,18 @@ def sha256_checksum(file_path):
     return digest.hexdigest()
 
 
-def checksums_for_inputs():
+def checksums_for_inputs() -> dict[Path, str]:
     """Checksum the linkage input and the other files that must stay unchanged."""
     return {path: sha256_checksum(path) for path in PROTECTED_INPUTS}
 
 
-def read_linkage_rows():
+def read_linkage_rows() -> list[Row]:
     """Read the completed linkage review. Do not recalculate it."""
     with LINKAGE_CSV.open(newline="", encoding="utf-8") as csv_file:
         return list(csv.DictReader(csv_file))
 
 
-def preliminary_screening_status(lifecycle_status):
+def preliminary_screening_status(lifecycle_status: str) -> str:
     """Map one lifecycle label to the preliminary screening label."""
     if lifecycle_status in CARRY_FORWARD_STATUSES:
         return "CARRY_FORWARD"
@@ -124,10 +130,10 @@ def preliminary_screening_status(lifecycle_status):
     raise ValueError(f"Unrecognised lifecycle review status: {lifecycle_status}")
 
 
-def build_register_row(linkage_row):
+def build_register_row(linkage_row: Row) -> Row:
     """Copy one linkage row and add the preliminary screening fields."""
     lifecycle_status = linkage_row["lifecycle_review_status"]
-    register_row = {field_name: linkage_row[field_name] for field_name in COPIED_FIELDS}
+    register_row: Row = {field_name: linkage_row[field_name] for field_name in COPIED_FIELDS}
     register_row["preliminary_screening_status"] = preliminary_screening_status(lifecycle_status)
     register_row["preliminary_screening_reason"] = PRELIMINARY_REASONS[lifecycle_status]
     register_row["special_event_type_review"] = (
@@ -147,9 +153,9 @@ def build_register_row(linkage_row):
     return register_row
 
 
-def validate_register(linkage_rows, register_rows):
+def validate_register(linkage_rows: list[Row], register_rows: list[Row]) -> list[str]:
     """Check the required counts and the fields that must remain undecided."""
-    errors = []
+    errors: list[str] = []
     if len(register_rows) != 477:
         errors.append(f"Expected 477 register rows, found {len(register_rows)}.")
 
@@ -191,7 +197,7 @@ def validate_register(linkage_rows, register_rows):
     return errors
 
 
-def write_register(register_rows):
+def write_register(register_rows: list[Row]) -> None:
     """Write the new screening register."""
     with REGISTER_CSV.open("w", newline="", encoding="utf-8") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=REGISTER_COLUMNS)
@@ -200,7 +206,7 @@ def write_register(register_rows):
             writer.writerow(row)
 
 
-def markdown_table(headers, rows):
+def markdown_table(headers: list[str], rows: Sequence[Sequence[object]]) -> str:
     """Build a simple Markdown table."""
     header_line = "| " + " | ".join(headers) + " |"
     separator_line = "| " + " | ".join("---" for _ in headers) + " |"
@@ -208,7 +214,7 @@ def markdown_table(headers, rows):
     return "\n".join([header_line, separator_line, *body])
 
 
-def write_summary(register_rows, checksums_match):
+def write_summary(register_rows: list[Row], checksums_match: bool) -> None:
     """Write the screening summary from the register just created."""
     status_counts = Counter(row["preliminary_screening_status"] for row in register_rows)
     carried_forward_counts = Counter(
@@ -304,7 +310,7 @@ Input files remained unchanged: {"yes" if checksums_match else "NO"}.
     SUMMARY_PATH.write_text(summary, encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Create the register only when the required counts are met."""
     checksum_before = checksums_for_inputs()
     linkage_rows = read_linkage_rows()

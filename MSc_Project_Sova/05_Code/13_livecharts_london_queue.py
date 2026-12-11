@@ -19,6 +19,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE = ROOT / "04_Clean_Data" / "Market_Data_Eligibility" / "provisional_london_market_data_queue.csv"
@@ -79,6 +80,24 @@ SUMMARY_FIELDS = [
     "gap_notes", "retrieval_notes", "major_qc_issue", "pilot_qc_status",
 ]
 
+# One parsed price row (Date, Open, High, ... source_url), all as text.
+PriceRow = dict[str, str]
+# One row of the QC summary CSV. Counts are int when freshly calculated and
+# text when read back from the saved summary.
+SummaryRow = dict[str, str | int]
+
+
+class CaseResult(TypedDict):
+    """What download_case returns for one candidate."""
+
+    pages: list[tuple[str, str]]
+    rows: list[PriceRow]
+    blocked: bool
+    identity: bool
+    page_name: str
+    page_ticker: str
+    notes: str
+
 
 def log(lines: list[str], message: str) -> None:
     lines.append(message)
@@ -132,7 +151,7 @@ def name_matches(offeree: str, page_name: str) -> bool:
         return False
     return all(token in lowered for token in tokens[:2])
 
-
+# ---------------parsing and cleaning------------------------------------------
 def parse_number(value: str) -> str:
     text = value.strip().replace(",", "")
     if text in {"", "-", "n/a", "na"}:
@@ -140,8 +159,8 @@ def parse_number(value: str) -> str:
     return text
 
 
-def parse_rows(html: str, source_url: str, candidate_id: str) -> list[dict]:
-    rows = []
+def parse_rows(html: str, source_url: str, candidate_id: str) -> list[PriceRow]:
+    rows: list[PriceRow] = []
     for date_text, open_, high, low, close, volume in ROW_RE.findall(html):
         day, month, year = date_text.split("/")
         rows.append({
@@ -156,7 +175,7 @@ def parse_rows(html: str, source_url: str, candidate_id: str) -> list[dict]:
             "source_url": source_url,
         })
     return rows
-
+# -------------------------------------------------------------
 
 def offset_of(url: str) -> int:
     match = re.search(r"-start-(\d+)", url)
@@ -165,7 +184,7 @@ def offset_of(url: str) -> int:
 
 def next_page(html: str, current_url: str) -> str:
     current_offset = offset_of(current_url)
-    candidates = []
+    candidates: list[tuple[int, str]] = []
     for href in MORE_RE.findall(html):
         absolute = urllib.parse.urljoin(current_url, href)
         new_offset = offset_of(absolute)
@@ -191,12 +210,12 @@ def to_float(value: str) -> float | None:
     except ValueError:
         return None
 
-
-def collapse_duplicates(rows: list[dict]) -> tuple[list[dict], int]:
+# ------------------------------duplicate handeling----------------------------
+def collapse_duplicates(rows: list[PriceRow]) -> tuple[list[PriceRow], int]:
     rows = sorted(rows, key=lambda row: (row["Date"], row["source_url"]))
-    kept = []
+    kept: list[PriceRow] = []
     removed = 0
-    seen: dict[str, dict] = {}
+    seen: dict[str, PriceRow] = {}
     for row in rows:
         previous = seen.get(row["Date"])
         if previous is None:
@@ -226,14 +245,14 @@ def save_page(candidate_id: str, index: int, url: str, body: bytes) -> Path:
     return path
 
 
-def load_existing_summary() -> dict[str, dict]:
+def load_existing_summary() -> dict[str, SummaryRow]:
     if not SUMMARY_PATH.exists():
         return {}
     with SUMMARY_PATH.open(newline="") as handle:
-        return {row["candidate_id"]: row for row in csv.DictReader(handle)}
+        return {row["candidate_id"]: dict(row) for row in csv.DictReader(handle)}
 
 
-def write_summary(rows: list[dict]) -> None:
+def write_summary(rows: list[SummaryRow]) -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     ordered = sorted(rows, key=lambda row: row["candidate_id"])
     with SUMMARY_PATH.open("w", newline="") as handle:
@@ -242,8 +261,8 @@ def write_summary(rows: list[dict]) -> None:
         writer.writerows(ordered)
 
 
-def write_progress(done: int, total: int, current: str, counts: dict) -> None:
-    payload = {
+def write_progress(done: int, total: int, current: str, counts: dict[str, int]) -> None:
+    payload: dict[str, object] = {
         "updated_at": datetime.now().isoformat(timespec="seconds"),
         "done": done,
         "total": total,
@@ -254,7 +273,7 @@ def write_progress(done: int, total: int, current: str, counts: dict) -> None:
     PROGRESS_PATH.write_text(json.dumps(payload, indent=2) + "\n")
 
 
-def case_complete(existing: dict | None) -> bool:
+def case_complete(existing: SummaryRow | None) -> bool:
     if not existing:
         return False
     status = existing.get("pilot_qc_status", "")
@@ -272,11 +291,11 @@ def case_complete(existing: dict | None) -> bool:
 
 
 def weekday_gaps(dates: list[str]) -> list[str]:
-    gaps = []
+    gaps: list[str] = []
     parsed = [datetime.strptime(value, "%Y-%m-%d").date() for value in dates]
     for earlier, later in zip(parsed, parsed[1:]):
         cursor = earlier + timedelta(days=1)
-        missing = []
+        missing: list[str] = []
         while cursor < later:
             iso = cursor.isoformat()
             if cursor.weekday() < 5 and iso not in UK_HOLIDAYS:
@@ -287,7 +306,7 @@ def weekday_gaps(dates: list[str]) -> list[str]:
     return gaps
 
 
-def qc_rows(rows: list[dict], day0: str) -> dict:
+def qc_rows(rows: list[PriceRow], day0: str) -> SummaryRow:
     dates = [row["Date"] for row in rows]
     duplicate_dates = len(dates) - len(set(dates))
 
@@ -301,36 +320,40 @@ def qc_rows(rows: list[dict], day0: str) -> dict:
     close_below = 0
     jumps: list[str] = []
     unit_breaks: list[str] = []
-    previous_close = None
+    previous_close: float | None = None
     previous_date = ""
     for row in rows:
-        values = {name: to_float(row[name]) for name in ("Open", "High", "Low", "Close", "Volume")}
-        if values["Volume"] == 0:
+        open_ = to_float(row["Open"])
+        high = to_float(row["High"])
+        low = to_float(row["Low"])
+        close = to_float(row["Close"])
+        volume = to_float(row["Volume"])
+        if volume == 0:
             zero_volume += 1
-        for name in ("Open", "High", "Low", "Close"):
-            if values[name] is not None and values[name] <= 0:
+        for price in (open_, high, low, close):
+            if price is not None and price <= 0:
                 nonpositive += 1
-        if values["High"] is not None and values["Low"] is not None and values["High"] < values["Low"]:
+        if high is not None and low is not None and high < low:
             high_below_low += 1
-        if None not in (values["Close"], values["High"], values["Low"]):
-            if values["Close"] > values["High"]:
+        if close is not None and high is not None and low is not None:
+            if close > high:
                 close_above += 1
-            if values["Close"] < values["Low"]:
+            if close < low:
                 close_below += 1
-        if previous_close not in (None, 0) and values["Close"] not in (None, 0):
-            ratio = values["Close"] / previous_close
+        if previous_close is not None and previous_close != 0 and close is not None and close != 0:
+            ratio = close / previous_close
             if ratio >= 5 or ratio <= 0.2:
                 unit_breaks.append(f"{previous_date}->{row['Date']} ratio {ratio:.2f}")
             elif ratio >= 1.5 or ratio <= (1 / 1.5):
                 jumps.append(f"{previous_date}->{row['Date']} ratio {ratio:.2f}")
-        if values["Close"] not in (None, 0):
-            previous_close = values["Close"]
+        if close is not None and close != 0:
+            previous_close = close
             previous_date = row["Date"]
 
     pre = [row for row in rows if row["Date"] < day0 and to_float(row["Close"]) is not None]
     day0_present = any(row["Date"] == day0 for row in rows)
     gaps = weekday_gaps(dates)
-    issues = []
+    issues: list[str] = []
     if duplicate_dates:
         issues.append(f"duplicate dates {duplicate_dates}")
     if not day0_present:
@@ -386,7 +409,7 @@ def qc_rows(rows: list[dict], day0: str) -> dict:
     }
 
 
-def download_case(member: dict, lines: list[str]) -> dict:
+def download_case(member: dict[str, str], lines: list[str]) -> CaseResult:
     candidate_id = member["candidate_id"]
     tidm = member["historical_ticker"]
     day0 = member["verified_day0"]
@@ -395,7 +418,7 @@ def download_case(member: dict, lines: list[str]) -> dict:
     ).isoformat()
 
     pages: list[tuple[str, str]] = []
-    combined: list[dict] = []
+    combined: list[PriceRow] = []
     notes = ""
 
     existing_raw = raw_paths(candidate_id)
@@ -519,7 +542,7 @@ def download_case(member: dict, lines: list[str]) -> dict:
     }
 
 
-def summarise_counts(summaries: dict[str, dict]) -> dict:
+def summarise_counts(summaries: dict[str, SummaryRow]) -> dict[str, int]:
     values = list(summaries.values())
     return {
         "completed": len(values),
@@ -558,7 +581,7 @@ def main() -> int:
         candidate_id = member["candidate_id"]
         tidm = member["historical_ticker"]
         existing = summaries.get(candidate_id)
-        if case_complete(existing):
+        if existing is not None and case_complete(existing):
             log(lines, f"{candidate_id} skip already complete status={existing.get('pilot_qc_status')} pre={existing.get('pre_day0_sessions')}")
             write_progress(index + 1, total, candidate_id, summarise_counts(summaries))
             continue
@@ -571,7 +594,7 @@ def main() -> int:
             status = "RETRIEVAL_FAILED"
             if result["blocked"] and result["pages"]:
                 status = "REVIEW_REQUIRED"
-            summary = {
+            summary: SummaryRow = {
                 "candidate_id": candidate_id,
                 "offeree": member["offeree"],
                 "isin": member.get("isin", ""),
@@ -629,7 +652,7 @@ def main() -> int:
         summary = qc_rows(processed_rows, member["verified_day0"])
         if result["blocked"]:
             summary["pilot_qc_status"] = "REVIEW_REQUIRED"
-            summary["major_qc_issue"] = "PAGINATION_ACCESS_FAILED; " + summary["major_qc_issue"]
+            summary["major_qc_issue"] = f"PAGINATION_ACCESS_FAILED; {summary['major_qc_issue']}"
         summary.update({
             "candidate_id": candidate_id,
             "offeree": member["offeree"],

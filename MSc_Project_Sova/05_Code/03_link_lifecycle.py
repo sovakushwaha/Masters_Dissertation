@@ -5,12 +5,16 @@ does not treat any Takeover Panel date as Day 0. Company names are compared
 only after case-folding and whitespace cleanup. No fuzzy matching is used.
 """
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +29,12 @@ MASTER_CSV = PROJECT_ROOT / "02_Takeover_Events" / "takeover_events_master.csv"
 LINKAGE_CSV = OUTPUT_DIRECTORY / "candidate_lifecycle_linkage_review.csv"
 UNMATCHED_CSV = OUTPUT_DIRECTORY / "unmatched_lifecycle_names.csv"
 SUMMARY_PATH = OUTPUT_DIRECTORY / "LINKAGE_REVIEW_SUMMARY.md"
+
+# A row exactly as csv.DictReader returns it.
+CsvRow = dict[str, str]
+# A prepared or output row. Values mix source text, parsed dates (or None),
+# counts, and links to other rows, so they are typed as Any.
+Record = dict[str, Any]
 
 SOURCE_WORKBOOKS = [
     "01_04_2020_to_31_03_2021.xlsx",
@@ -80,7 +90,7 @@ UNMATCHED_COLUMNS = [
 ]
 
 
-def sha256_checksum(file_path):
+def sha256_checksum(file_path: Path) -> str:
     """Return the SHA-256 checksum of a file without changing it."""
     digest = hashlib.sha256()
     with file_path.open("rb") as file_handle:
@@ -89,24 +99,24 @@ def sha256_checksum(file_path):
     return digest.hexdigest()
 
 
-def protected_input_files():
+def protected_input_files() -> list[Path]:
     """List the input files that this review must leave unchanged."""
     workbook_paths = [RAW_DIRECTORY / filename for filename in SOURCE_WORKBOOKS]
     return [CANDIDATE_CSV, FIRM_OFFERS_CSV, OFFERS_RESOLVED_CSV, MASTER_CSV, *workbook_paths]
 
 
-def checksums_for_inputs():
+def checksums_for_inputs() -> dict[Path, str]:
     """Checksum every protected input file."""
     return {path: sha256_checksum(path) for path in protected_input_files()}
 
 
-def read_csv_rows(file_path):
+def read_csv_rows(file_path: Path) -> list[CsvRow]:
     """Read a processed CSV into dictionaries."""
     with file_path.open(newline="", encoding="utf-8") as csv_file:
         return list(csv.DictReader(csv_file))
 
 
-def normalise_offeree_name(offeree_name):
+def normalise_offeree_name(offeree_name: str) -> str:
     """Build the comparison form of an Offeree name.
 
     Case-folding and whitespace cleanup are used only for comparison.
@@ -115,19 +125,19 @@ def normalise_offeree_name(offeree_name):
     return " ".join(offeree_name.casefold().split())
 
 
-def parse_clean_date(date_text):
+def parse_clean_date(date_text: str) -> date | None:
     """Parse a YYYY-MM-DD value already stored in a processed CSV."""
     if date_text.strip() == "":
         return None
     return date.fromisoformat(date_text)
 
 
-def join_fields(values):
+def join_fields(values: Iterable[str]) -> str:
     """Join parallel lifecycle values without changing their order."""
     return "; ".join(values)
 
 
-def firm_offer_link_status(match_count):
+def firm_offer_link_status(match_count: int) -> str:
     """Classify how many firm offers fall inside one candidate episode."""
     if match_count == 0:
         return "NO_FIRM_OFFER_IN_EPISODE"
@@ -136,7 +146,7 @@ def firm_offer_link_status(match_count):
     return "MULTIPLE_FIRM_OFFERS"
 
 
-def resolution_link_status(match_count):
+def resolution_link_status(match_count: int) -> str:
     """Classify how many resolutions fall inside one candidate episode."""
     if match_count == 0:
         return "NO_RESOLUTION_IN_EPISODE"
@@ -145,7 +155,7 @@ def resolution_link_status(match_count):
     return "MULTIPLE_RESOLUTIONS"
 
 
-def lifecycle_review_status(candidate, firm_offer_count, resolution_count):
+def lifecycle_review_status(candidate: Record, firm_offer_count: int, resolution_count: int) -> str:
     """Assign one review label. This label does not select the final sample."""
     if candidate["record_quality_status"] == "REVIEW_REQUIRED":
         return "SOURCE_RECORD_REVIEW"
@@ -158,7 +168,9 @@ def lifecycle_review_status(candidate, firm_offer_count, resolution_count):
     return "NO_FIRM_OFFER"
 
 
-def date_is_inside_episode(event_date, episode_start, next_episode_start):
+def date_is_inside_episode(
+    event_date: date, episode_start: date, next_episode_start: date | None
+) -> bool:
     """Return True when an event falls in [start, next start)."""
     if event_date < episode_start:
         return False
@@ -167,9 +179,9 @@ def date_is_inside_episode(event_date, episode_start, next_episode_start):
     return True
 
 
-def prepare_candidates(candidate_rows):
+def prepare_candidates(candidate_rows: list[CsvRow]) -> list[Record]:
     """Add the comparison name and parsed start date. Preserve source text."""
-    prepared_rows = []
+    prepared_rows: list[Record] = []
     for row in candidate_rows:
         prepared_rows.append({
             **row,
@@ -179,9 +191,11 @@ def prepare_candidates(candidate_rows):
     return prepared_rows
 
 
-def prepare_lifecycle_rows(lifecycle_rows, id_field, date_field):
+def prepare_lifecycle_rows(
+    lifecycle_rows: list[CsvRow], id_field: str, date_field: str
+) -> list[Record]:
     """Add the comparison name and parsed cleaned date to one lifecycle table."""
-    prepared_rows = []
+    prepared_rows: list[Record] = []
     for row in lifecycle_rows:
         prepared_rows.append({
             **row,
@@ -192,9 +206,9 @@ def prepare_lifecycle_rows(lifecycle_rows, id_field, date_field):
     return prepared_rows
 
 
-def index_by_offeree(lifecycle_rows):
+def index_by_offeree(lifecycle_rows: list[Record]) -> dict[str, list[Record]]:
     """Group lifecycle records by the comparison form of the Offeree name."""
-    grouped_rows = defaultdict(list)
+    grouped_rows: defaultdict[str, list[Record]] = defaultdict(list)
     for row in lifecycle_rows:
         grouped_rows[row["normalised_offeree"]].append(row)
     for rows in grouped_rows.values():
@@ -202,13 +216,13 @@ def index_by_offeree(lifecycle_rows):
     return grouped_rows
 
 
-def build_episode_windows(candidates):
+def build_episode_windows(candidates: list[Record]) -> dict[str, list[Record]]:
     """Set the provisional next-start boundary for each same-name candidate.
 
     Candidates are ordered by Offer Period Start and then by candidate ID.
     The next start is a technical boundary only, not a research conclusion.
     """
-    grouped_candidates = defaultdict(list)
+    grouped_candidates: defaultdict[str, list[Record]] = defaultdict(list)
     for candidate in candidates:
         grouped_candidates[candidate["normalised_offeree"]].append(candidate)
 
@@ -225,7 +239,7 @@ def build_episode_windows(candidates):
     return grouped_candidates
 
 
-def select_episode_records(candidate, lifecycle_rows):
+def select_episode_records(candidate: Record, lifecycle_rows: list[Record]) -> list[Record]:
     """Return same-name records inside this candidate's provisional episode."""
     episode_start = candidate["start_date"]
     next_candidate = candidate["next_candidate"]
@@ -240,9 +254,14 @@ def select_episode_records(candidate, lifecycle_rows):
     ]
 
 
-def negative_gap_notes(candidate, lifecycle_rows, assigned_candidate_ids, record_label):
+def negative_gap_notes(
+    candidate: Record,
+    lifecycle_rows: list[Record],
+    assigned_candidate_ids: dict[str, str],
+    record_label: str,
+) -> list[str]:
     """Describe same-name records dated before this Offer Period Start."""
-    notes = []
+    notes: list[str] = []
     for row in lifecycle_rows:
         day_gap = (row["event_date"] - candidate["start_date"]).days
         if day_gap >= 0:
@@ -260,7 +279,7 @@ def negative_gap_notes(candidate, lifecycle_rows, assigned_candidate_ids, record
     return notes
 
 
-def shared_start_note(candidate):
+def shared_start_note(candidate: Record) -> str:
     """Flag a same-day boundary instead of forcing records into one episode."""
     next_candidate = candidate["next_candidate"]
     if next_candidate is None or next_candidate["start_date"] != candidate["start_date"]:
@@ -272,7 +291,13 @@ def shared_start_note(candidate):
     )
 
 
-def build_linkage_row(candidate, firm_offers_for_name, resolutions_for_name, firm_assignment, resolution_assignment):
+def build_linkage_row(
+    candidate: Record,
+    firm_offers_for_name: list[Record],
+    resolutions_for_name: list[Record],
+    firm_assignment: dict[str, str],
+    resolution_assignment: dict[str, str],
+) -> Record:
     """Build one review row. Matching records are retained, not chosen between."""
     matched_firm_offers = select_episode_records(candidate, firm_offers_for_name)
     matched_resolutions = select_episode_records(candidate, resolutions_for_name)
@@ -280,7 +305,7 @@ def build_linkage_row(candidate, firm_offers_for_name, resolutions_for_name, fir
     resolution_count = len(matched_resolutions)
     next_candidate = candidate["next_candidate"]
 
-    notes = []
+    notes: list[str] = []
     if candidate["record_quality_status"] == "REVIEW_REQUIRED":
         source_note = candidate["quality_notes"].strip()
         notes.append(
@@ -330,10 +355,14 @@ def build_linkage_row(candidate, firm_offers_for_name, resolutions_for_name, fir
     }
 
 
-def link_candidates(candidates, firm_offers_by_name, resolutions_by_name):
+def link_candidates(
+    candidates: list[Record],
+    firm_offers_by_name: dict[str, list[Record]],
+    resolutions_by_name: dict[str, list[Record]],
+) -> tuple[list[Record], dict[str, str], dict[str, str]]:
     """Create one linkage row for every candidate, in candidate-ID order."""
-    firm_assignment = {}
-    resolution_assignment = {}
+    firm_assignment: dict[str, str] = {}
+    resolution_assignment: dict[str, str] = {}
     for candidate in candidates:
         for firm_offer in select_episode_records(
             candidate, firm_offers_by_name.get(candidate["normalised_offeree"], [])
@@ -344,7 +373,7 @@ def link_candidates(candidates, firm_offers_by_name, resolutions_by_name):
         ):
             resolution_assignment.setdefault(resolution["record_id"], candidate["candidate_id"])
 
-    linkage_rows = []
+    linkage_rows: list[Record] = []
     for candidate in sorted(candidates, key=lambda row: row["candidate_id"]):
         linkage_rows.append(build_linkage_row(
             candidate,
@@ -356,15 +385,17 @@ def link_candidates(candidates, firm_offers_by_name, resolutions_by_name):
     return linkage_rows, firm_assignment, resolution_assignment
 
 
-def unmatched_name_rows(lifecycle_rows, candidate_names, source_table, id_field):
+def unmatched_name_rows(
+    lifecycle_rows: list[Record], candidate_names: set[str], source_table: str, id_field: str
+) -> list[Record]:
     """List lifecycle Offeree spellings with no exact candidate-name match."""
-    grouped_rows = defaultdict(list)
+    grouped_rows: defaultdict[tuple[str, str, str], list[Record]] = defaultdict(list)
     for row in lifecycle_rows:
         if row["normalised_offeree"] in candidate_names:
             continue
         grouped_rows[(source_table, row["offeree"], row["normalised_offeree"])].append(row)
 
-    unmatched_rows = []
+    unmatched_rows: list[Record] = []
     for (table_name, original_name, normalised_name), rows in grouped_rows.items():
         periods = [
             period for period in PERIOD_ORDER
@@ -383,9 +414,16 @@ def unmatched_name_rows(lifecycle_rows, candidate_names, source_table, id_field)
     return unmatched_rows
 
 
-def validate_linkage(candidates, linkage_rows, firm_offers, resolutions, firm_assignment, resolution_assignment):
+def validate_linkage(
+    candidates: list[Record],
+    linkage_rows: list[Record],
+    firm_offers: list[Record],
+    resolutions: list[Record],
+    firm_assignment: dict[str, str],
+    resolution_assignment: dict[str, str],
+) -> list[str]:
     """Check row coverage, identifier integrity, and episode assignment."""
-    errors = []
+    errors: list[str] = []
     if len(linkage_rows) != 477:
         errors.append(f"Expected 477 linkage rows, found {len(linkage_rows)}.")
 
@@ -414,11 +452,11 @@ def validate_linkage(candidates, linkage_rows, firm_offers, resolutions, firm_as
         if unknown_resolution_ids:
             errors.append(f"{row['candidate_id']} cites unknown resolution IDs: {unknown_resolution_ids}.")
 
-    firm_id_counts = Counter()
+    firm_id_counts: Counter[str] = Counter()
     for row in linkage_rows:
         for record_id in [value for value in row["firm_offer_ids"].split("; ") if value]:
             firm_id_counts[record_id] += 1
-    resolution_id_counts = Counter()
+    resolution_id_counts: Counter[str] = Counter()
     for row in linkage_rows:
         for record_id in [value for value in row["resolution_ids"].split("; ") if value]:
             resolution_id_counts[record_id] += 1
@@ -431,7 +469,7 @@ def validate_linkage(candidates, linkage_rows, firm_offers, resolutions, firm_as
     return errors
 
 
-def write_csv(file_path, fieldnames, rows):
+def write_csv(file_path: Path, fieldnames: list[str], rows: list[Record]) -> None:
     """Write one new review CSV."""
     with file_path.open("w", newline="", encoding="utf-8") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
@@ -440,7 +478,7 @@ def write_csv(file_path, fieldnames, rows):
             writer.writerow(row)
 
 
-def markdown_table(headers, rows):
+def markdown_table(headers: list[str], rows: Sequence[Sequence[object]]) -> str:
     """Build a simple Markdown table."""
     header_line = "| " + " | ".join(headers) + " |"
     separator_line = "| " + " | ".join("---" for _ in headers) + " |"
@@ -448,20 +486,22 @@ def markdown_table(headers, rows):
     return "\n".join([header_line, separator_line, *body])
 
 
-def percentage_with_firm_offer(with_firm_offer, total_candidates):
+def percentage_with_firm_offer(with_firm_offer: int, total_candidates: int) -> str:
     """Format the share of candidates with at least one firm offer in episode."""
     if total_candidates == 0:
         return "0.0%"
     return f"{(with_firm_offer / total_candidates) * 100:.1f}%"
 
 
-def repeated_offeree_section(candidates, linkage_by_id):
+def repeated_offeree_section(
+    candidates: list[Record], linkage_by_id: dict[str, Record]
+) -> tuple[int, str]:
     """Describe every comparison name that has more than one candidate."""
-    grouped_candidates = defaultdict(list)
+    grouped_candidates: defaultdict[str, list[Record]] = defaultdict(list)
     for candidate in candidates:
         grouped_candidates[candidate["normalised_offeree"]].append(candidate)
 
-    repeated_groups = []
+    repeated_groups: list[tuple[str, list[Record]]] = []
     for normalised_name, same_name_candidates in grouped_candidates.items():
         if len(same_name_candidates) > 1:
             ordered_candidates = sorted(
@@ -471,13 +511,13 @@ def repeated_offeree_section(candidates, linkage_by_id):
             repeated_groups.append((normalised_name, ordered_candidates))
     repeated_groups.sort(key=lambda item: item[0])
 
-    sections = []
+    sections: list[str] = []
     for normalised_name, ordered_candidates in repeated_groups:
-        original_names = []
+        original_names: list[str] = []
         for candidate in ordered_candidates:
             if candidate["offeree"] not in original_names:
                 original_names.append(candidate["offeree"])
-        rows = []
+        rows: list[list[object]] = []
         for candidate in ordered_candidates:
             linkage_row = linkage_by_id[candidate["candidate_id"]]
             rows.append([
@@ -499,17 +539,28 @@ def repeated_offeree_section(candidates, linkage_by_id):
     return len(repeated_groups), "\n\n".join(sections)
 
 
-def write_summary(candidates, linkage_rows, unmatched_rows, checksums_match):
+def write_summary(
+    candidates: list[Record],
+    linkage_rows: list[Record],
+    unmatched_rows: list[Record],
+    checksums_match: bool,
+) -> None:
     """Write the linkage review summary from the rows just created."""
-    status_counts = Counter(row["lifecycle_review_status"] for row in linkage_rows)
-    firm_count_groups = Counter(int(row["firm_offer_match_count"]) for row in linkage_rows)
-    resolution_count_groups = Counter(int(row["resolution_match_count"]) for row in linkage_rows)
-    linkage_by_id = {row["candidate_id"]: row for row in linkage_rows}
+    status_counts: Counter[str] = Counter(
+        row["lifecycle_review_status"] for row in linkage_rows
+    )
+    firm_count_groups: Counter[int] = Counter(
+        int(row["firm_offer_match_count"]) for row in linkage_rows
+    )
+    resolution_count_groups: Counter[int] = Counter(
+        int(row["resolution_match_count"]) for row in linkage_rows
+    )
+    linkage_by_id: dict[str, Record] = {row["candidate_id"]: row for row in linkage_rows}
 
-    commencement_groups = defaultdict(list)
+    commencement_groups: defaultdict[str, list[Record]] = defaultdict(list)
     for row in linkage_rows:
         commencement_groups[row["commencement_type"]].append(row)
-    commencement_rows = []
+    commencement_rows: list[list[object]] = []
     for commencement_type, rows in sorted(
         commencement_groups.items(),
         key=lambda item: (-len(item[1]), item[0]),
@@ -524,13 +575,13 @@ def write_summary(candidates, linkage_rows, unmatched_rows, checksums_match):
             percentage_with_firm_offer(with_firm_offer, len(rows)),
         ])
 
-    status_rows = [[status, status_counts[status]] for status in STATUS_ORDER]
-    firm_rows = [
+    status_rows: list[list[object]] = [[status, status_counts[status]] for status in STATUS_ORDER]
+    firm_rows: list[list[object]] = [
         ["Zero firm offers", sum(count for matches, count in firm_count_groups.items() if matches == 0)],
         ["One firm offer", sum(count for matches, count in firm_count_groups.items() if matches == 1)],
         ["Multiple firm offers", sum(count for matches, count in firm_count_groups.items() if matches > 1)],
     ]
-    resolution_rows = [
+    resolution_rows: list[list[object]] = [
         ["Zero resolutions", sum(count for matches, count in resolution_count_groups.items() if matches == 0)],
         ["One resolution", sum(count for matches, count in resolution_count_groups.items() if matches == 1)],
         ["Multiple resolutions", sum(count for matches, count in resolution_count_groups.items() if matches > 1)],
@@ -637,7 +688,7 @@ The next stage will manually review ambiguous, repeated, and unmatched lifecycle
     SUMMARY_PATH.write_text(summary, encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Build the linkage review without changing the input datasets."""
     checksum_before = checksums_for_inputs()
     candidates = prepare_candidates(read_csv_rows(CANDIDATE_CSV))

@@ -8,7 +8,6 @@ Does not edit event registers or eligibility. Does not calculate features or tes
 from __future__ import annotations
 
 import csv
-from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +19,11 @@ SUMMARY = OUT_DIR / "pilot_05_match_summary.csv"
 
 OUT_OF_PERIOD = {"CAND0468", "CAND0471"}
 
+# One row from csv.DictReader.
+Row = dict[str, str]
+# One output summary row: text fields plus the integer session count.
+SummaryRow = dict[str, str | int]
+
 
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -27,7 +31,7 @@ def main() -> int:
         reader = csv.DictReader(handle)
         fields = list(reader.fieldnames or [])
         rows = list(reader)
-    by_ticker: dict[str, list[dict]] = {}
+    by_ticker: dict[str, list[Row]] = {}
     for row in rows:
         by_ticker.setdefault(row["Ticker"], []).append(row)
     print(f"rows {len(rows)}")
@@ -38,7 +42,7 @@ def main() -> int:
         print(f"{ticker} n={len(series)} {min(dates)} {max(dates)} company={series[0]['Company']}")
 
     members = list(csv.DictReader(MEMBERSHIP.open(newline="")))
-    summaries = []
+    summaries: list[SummaryRow] = []
     for member in members:
         candidate_id = member["candidate_id"]
         tidm = member["historical_tidm"]

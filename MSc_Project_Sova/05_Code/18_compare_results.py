@@ -5,13 +5,20 @@ Reads the 177-case Isolation Forest scores, event summaries, Welch results
 and daily features. Does not refit models, change thresholds, or download data.
 """
 
+# matplotlib leaves the **kwargs of its plotting methods untyped, so strict mode
+# reports every call such as axis.text(..., fontsize=8). This turns off only that check.
+# pyright: reportUnknownMemberType=false
+
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.axes import Axes
+from numpy.typing import NDArray
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "06_Results" / "Exploratory_Model_01"
@@ -37,6 +44,23 @@ FEATURE_LABELS = {
     "log1p_reported_volume": "Log provider volume",
     "market_adjusted_return": "Market-adjusted return",
 }
+
+
+# pandas types every itertuples() cell as a general "Scalar" (which could even be
+# bytes or complex), so the type checker rejects it for int(), float() or dates.
+# These helpers state what the saved cells hold; nothing is converted differently.
+def cell_text(value: object) -> str:
+    return cast(str, value)
+
+
+def cell_int(value: object) -> int:
+    """int() of one cell. Raises exactly like int()."""
+    return int(cast(int, value))
+
+
+def cell_float(value: object) -> float:
+    """float() of one cell. Raises exactly like float()."""
+    return float(cast(float, value))
 
 
 def load_inputs() -> dict[str, pd.DataFrame]:
@@ -71,9 +95,9 @@ def event_table(inputs: dict[str, pd.DataFrame], ids: list[str]) -> pd.DataFrame
     if len(price) != len(ids):
         raise SystemExit("PRICE_ONLY does not cover the same modelled cases.")
     both = summary.loc[summary["model_variant"] == "PRICE_AND_VOLUME_PROXY"].set_index("candidate_id")
-    market_ready = []
-    pv_flags = []
-    pv_scores = []
+    market_ready: list[str] = []
+    pv_flags: list[object] = []
+    pv_scores: list[object] = []
     for candidate_id in ids:
         if candidate_id in both.index:
             market_ready.append("YES")
@@ -117,7 +141,7 @@ def event_table(inputs: dict[str, pd.DataFrame], ids: list[str]) -> pd.DataFrame
     return table
 
 
-def agreement_row(name: str, first: pd.Series, second: pd.Series, first_label: str, second_label: str) -> dict:
+def agreement_row(name: str, first: pd.Series, second: pd.Series, first_label: str, second_label: str) -> dict[str, str | int | float]:
     if len(first) != len(second) or first.isna().any() or second.isna().any():
         raise SystemExit(f"{name} has a missing flag. Missing was not read as unflagged.")
     both = int(((first == "YES") & (second == "YES")).sum())
@@ -152,10 +176,10 @@ def highest_scored_day(scores: pd.DataFrame) -> pd.DataFrame:
 
 
 def feature_context(features: pd.DataFrame, chosen: pd.DataFrame, feature_names: list[str]) -> pd.DataFrame:
-    rows = []
+    rows: list[dict[str, object]] = []
     training = features[features["period"] == "TRAINING"]
     for item in chosen.itertuples(index=False):
-        if pd.to_datetime(item.trading_date) >= pd.to_datetime(item.verified_day0) or item.relative_session >= 0:
+        if pd.to_datetime(cell_text(item.trading_date)) >= pd.to_datetime(cell_text(item.verified_day0)) or cell_int(item.relative_session) >= 0:
             raise SystemExit(f"{item.candidate_id} explanation date is not before Day 0.")
         history = training[training["candidate_id"] == item.candidate_id]
         observed_row = features[
@@ -168,15 +192,15 @@ def feature_context(features: pd.DataFrame, chosen: pd.DataFrame, feature_names:
         if observed_row["period"] != "EVENT":
             raise SystemExit(f"{item.candidate_id} highest score is not in the saved pre-event window.")
         for feature in feature_names:
-            observed = observed_row[feature]
-            history_values = history[feature].dropna().to_numpy(dtype=float)
-            record = {
+            observed = cast(float, observed_row[feature])
+            history_values: NDArray[np.float64] = history[feature].dropna().to_numpy(dtype=float)
+            record: dict[str, object] = {
                 "candidate_id": item.candidate_id,
                 "company": item.company,
                 "verified_day0": item.verified_day0,
                 "model_variant": item.model_variant,
                 "trading_date": item.trading_date,
-                "relative_session": int(item.relative_session),
+                "relative_session": cell_int(item.relative_session),
                 "anomaly_score": item.anomaly_score,
                 "day_flagged": item.anomaly_flag,
                 "event_flag": item.event_flag,
@@ -194,6 +218,7 @@ def feature_context(features: pd.DataFrame, chosen: pd.DataFrame, feature_names:
                 "usual_range_definition": "below the training 5th percentile or above the training 95th percentile",
                 "explanation_limit": "Descriptive comparison with the training distribution, not SHAP, LIME or a cause.",
             }
+            # -------------------calculating the percentiles and other statistics for the training data and comparing with the observed value--------------------------
             if pd.notna(observed) and len(history_values):
                 p05, median, p95 = np.percentile(history_values, [5, 50, 95])
                 minimum = float(np.min(history_values))
@@ -216,14 +241,14 @@ def direction_counts(context: pd.DataFrame, variant: str, flagged_only: bool) ->
     part = context[context["model_variant"] == variant].copy()
     if flagged_only:
         part = part[part["day_flagged"] == "YES"]
-    counts = {}
+    counts: dict[str, int] = {}
     for feature, label in FEATURE_LABELS.items():
         values = part[part["feature_name"] == feature]
         above = 0
         for row in values.itertuples(index=False):
             if row.outside_usual_training_range != "YES" or row.observed_value == "":
                 continue
-            if float(row.observed_value) > float(row.training_95th_percentile):
+            if cell_float(row.observed_value) > cell_float(row.training_95th_percentile):
                 above += 1
         counts[label] = above
     counts["days"] = int(part["candidate_id"].nunique())
@@ -235,12 +260,12 @@ def example_notes(context: pd.DataFrame) -> list[str]:
         (context["candidate_id"] == EXAMPLE_ID)
         & (context["model_variant"] == "PRICE_AND_VOLUME_PROXY")
     ]
-    notes = []
+    notes: list[str] = []
     for row in part.itertuples(index=False):
         if row.outside_usual_training_range != "YES":
             continue
-        side = "above" if float(row.observed_value) > float(row.training_95th_percentile) else "below"
-        notes.append(f"{FEATURE_LABELS[row.feature_name]} is {side} the company's training 5th–95th percentile range")
+        side = "above" if cell_float(row.observed_value) > cell_float(row.training_95th_percentile) else "below"
+        notes.append(f"{FEATURE_LABELS[cell_text(row.feature_name)]} is {side} the company's training 5th–95th percentile range")
     return notes
 
 
@@ -248,17 +273,17 @@ def write_figures(agreement: pd.DataFrame, context: pd.DataFrame) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.size": 10, "axes.titlesize": 12})
 
-    def bars(axis, row: pd.Series, title: str, labels: list[str]) -> None:
+    def bars(axis: Axes, row: pd.Series, title: str, labels: list[str]) -> None:
         values = [row.both_flag, row.first_method_only, row.second_method_only, row.neither]
         colours = ["#08306b", "#6baed6", "#fc9272", "#bdbdbd"]
-        axis.bar(labels, values, color=colours)
+        bar_container = axis.bar(labels, values, color=colours)
         axis.set_title(title)
         axis.set_ylabel("Events")
         axis.set_xlabel("Existing flag, not a new threshold")
         for tick in axis.get_xticklabels():
             tick.set_rotation(15)
-            tick.set_ha("right")
-        for patch, value in zip(axis.patches, values):
+            tick.set_horizontalalignment("right")
+        for patch, value in zip(bar_container.patches, values):
             axis.text(patch.get_x() + patch.get_width() / 2, value + 1, str(int(value)), ha="center", va="bottom", fontsize=9)
         axis.set_ylim(0, max(values) * 1.15)
 
@@ -270,7 +295,7 @@ def write_figures(agreement: pd.DataFrame, context: pd.DataFrame) -> None:
     )
     figure.text(0.01, 0.01, "Caption: 177 saved events. Welch uses unverified provider volume. These counts are not accuracy.\nSource: saved Exploratory Model 01 event summary and Welch results.", fontsize=8)
     figure.tight_layout(rect=(0, 0.10, 1, 1))
-    figure.savefig(FIGURES / "figure_01_price_volume_if_versus_welch.png", dpi=150)
+    figure.savefig(FIGURES / "figure_01_price_volume_if_versus_welch.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
     example = context[
@@ -304,7 +329,7 @@ def write_figures(agreement: pd.DataFrame, context: pd.DataFrame) -> None:
     )
     figure.text(0.01, 0.002, "Source: saved Exploratory Model 01 scores and daily features.", fontsize=8)
     figure.tight_layout(rect=(0, 0.14, 1, 1))
-    figure.savefig(FIGURES / "figure_02_lxi_reit_feature_context.png", dpi=150)
+    figure.savefig(FIGURES / "figure_02_lxi_reit_feature_context.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
     supplementary = agreement.iloc[2]
@@ -315,7 +340,7 @@ def write_figures(agreement: pd.DataFrame, context: pd.DataFrame) -> None:
     )
     figure.text(0.01, 0.01, "Caption: same 177 events and the same saved flags. Adding unverified volume features is not a test of accuracy.\nSource: saved Exploratory Model 01 event summary.", fontsize=8)
     figure.tight_layout(rect=(0, 0.10, 1, 1))
-    figure.savefig(FIGURES / "figure_03_price_only_versus_price_volume.png", dpi=150)
+    figure.savefig(FIGURES / "figure_03_price_only_versus_price_volume.png", dpi=150)  # pyright: ignore[reportArgumentType]
     plt.close(figure)
 
 
@@ -325,7 +350,6 @@ def write_report(table: pd.DataFrame, agreement: pd.DataFrame, context: pd.DataF
     missing_n = int((table["market_adjusted_model_ready"] == "NO").sum())
     volume_flags = int((table["price_volume_if_event_flag"] == "YES").sum())
     price_flags = int((table["price_only_if_event_flag"] == "YES").sum())
-    welch_flags = int((table["welch_threshold_flag"] == "YES").sum())
     volume_context = context[context["model_variant"] == "PRICE_AND_VOLUME_PROXY"]
     flagged_days = int(volume_context.loc[volume_context["day_flagged"] == "YES", "candidate_id"].nunique())
     volume_counts = direction_counts(context, "PRICE_AND_VOLUME_PROXY", True)
@@ -344,19 +368,19 @@ def write_report(table: pd.DataFrame, agreement: pd.DataFrame, context: pd.DataF
     flagged_word = "flagged" if example.day_flagged == "YES" else "did not flag"
     large_move = (
         absolute_return.outside_usual_training_range == "YES"
-        and float(absolute_return.observed_value) > float(absolute_return.training_95th_percentile)
+        and cell_float(absolute_return.observed_value) > cell_float(absolute_return.training_95th_percentile)
     )
     elevated_volume = (
         relative_volume.outside_usual_training_range == "YES"
-        and float(relative_volume.observed_value) > float(relative_volume.training_95th_percentile)
+        and cell_float(relative_volume.observed_value) > cell_float(relative_volume.training_95th_percentile)
     )
     narrative_supported = (
         large_move
         and elevated_volume
         and example.day_flagged == "YES"
-        and float(example.observed_value) > float(example.training_95th_percentile)
+        and cell_float(example.observed_value) > cell_float(example.training_95th_percentile)
         and log_volume.outside_usual_training_range == "YES"
-        and float(log_volume.observed_value) > float(log_volume.training_95th_percentile)
+        and cell_float(log_volume.observed_value) > cell_float(log_volume.training_95th_percentile)
         and high_low.outside_usual_training_range == "NO"
         and volatility.outside_usual_training_range == "NO"
     )
@@ -392,10 +416,10 @@ Of the {ready_n} market-ready events, the price-volume-market Isolation Forest f
 
 | Outcome | Events | Share of {ready_n} |
 | --- | ---: | ---: |
-| Both flag | {primary.both_flag} | {primary.both_flag / ready_n * 100:.1f}% |
-| Price-volume-market Isolation Forest only | {primary.first_method_only} | {primary.first_method_only / ready_n * 100:.1f}% |
-| Welch only | {primary.second_method_only} | {primary.second_method_only / ready_n * 100:.1f}% |
-| Neither | {primary.neither} | {primary.neither / ready_n * 100:.1f}% |
+| Both flag | {primary.both_flag} | {cell_int(primary.both_flag) / ready_n * 100:.1f}% |
+| Price-volume-market Isolation Forest only | {primary.first_method_only} | {cell_int(primary.first_method_only) / ready_n * 100:.1f}% |
+| Welch only | {primary.second_method_only} | {cell_int(primary.second_method_only) / ready_n * 100:.1f}% |
+| Neither | {primary.neither} | {cell_int(primary.neither) / ready_n * 100:.1f}% |
 | Same yes-or-no decision | {primary.cases_agreeing} | {primary.percentage_agreement:.1f}% |
 
 The two methods agree on {primary.percentage_agreement:.1f}% of the market-ready events. Most of that agreement is joint non-flags: {primary.neither} events are flagged by neither method, while only {primary.both_flag} are flagged by both. The Isolation Forest flags many events that the Welch test does not, and the Welch test flags a smaller set, including {primary.second_method_only} events that the forest does not flag. That difference is expected. The forest looks at price, volume and market-adjusted features on individual days. The Welch test asks only whether the ten-day mean provider volume is higher than the preceding twenty-day mean. Agreement is not evidence that either method is better, and a larger flag count is not better performance.
@@ -406,7 +430,7 @@ The price-only Isolation Forest flagged {price_flags} events.
 
 Against the Welch test, the counts are {price_welch.both_flag} flagged by both, {price_welch.first_method_only} by the price-only forest only, {price_welch.second_method_only} by the Welch test only, and {price_welch.neither} by neither. The same-decision share is {price_welch.percentage_agreement:.1f}%.
 
-Against the price-and-volume forest, {feature_set.both_flag} events are flagged by both variants, {feature_set.first_method_only} by the price-only model only, {feature_set.second_method_only} by the price-and-volume model only, and {feature_set.neither} by neither. The same-decision share is {feature_set.percentage_agreement:.1f}%. Adding the unverified volume features therefore changes the event flag in {feature_set.first_method_only + feature_set.second_method_only} cases. That change describes the effect of the feature set on these saved scores. It does not show which variant is more accurate.
+Against the price-and-volume forest, {feature_set.both_flag} events are flagged by both variants, {feature_set.first_method_only} by the price-only model only, {feature_set.second_method_only} by the price-and-volume model only, and {feature_set.neither} by neither. The same-decision share is {feature_set.percentage_agreement:.1f}%. Adding the unverified volume features therefore changes the event flag in {cell_int(feature_set.first_method_only) + cell_int(feature_set.second_method_only)} cases. That change describes the effect of the feature set on these saved scores. It does not show which variant is more accurate.
 
 ## 5. Explainability
 
@@ -416,7 +440,7 @@ The price-volume-market comparison produced {len(volume_context)} feature rows, 
 
 On those {volume_counts['days']} flagged highest-scoring days, the value was above the company's training 95th percentile for absolute return in {volume_counts['Absolute daily return']} cases, for daily return in {volume_counts['Daily return']} cases, for the high-low range in {volume_counts['High-low range']} cases, for rolling volatility in {volume_counts['Rolling volatility']} cases, for relative provider volume in {volume_counts['Relative provider volume']} cases, for log provider volume in {volume_counts['Log provider volume']} cases, and for market-adjusted return in {market_above} cases. Large moves and high provider volume are therefore common on these days, but they are not present on every flagged day, and a high value does not by itself explain the score.
 
-The predetermined example is LXi REIT, {EXAMPLE_ID}. It was fixed in the earlier exploratory run as the middle case in the sorted experimental list, and it was not chosen here because of its scores. Its highest price-and-volume score in the final ten sessions falls on {example.trading_date}, session {int(example.relative_session)}. The saved model {flagged_word} that session. The daily return was {float(example.observed_value):.1%}, compared with a training median of {float(example.training_median):.1%} and a training 95th percentile of {float(example.training_95th_percentile):.1%}. The absolute return, {float(absolute_return.observed_value):.1%}, is above its training 95th percentile of {float(absolute_return.training_95th_percentile):.1%}. Relative provider volume was {float(relative_volume.observed_value):.2f}, above a training 95th percentile of {float(relative_volume.training_95th_percentile):.2f}, and log provider volume was also above its training 95th percentile of {float(log_volume.training_95th_percentile):.2f}. The high-low range was {float(high_low.observed_value):.3f} and rolling volatility was {float(volatility.observed_value):.3f}; both remained inside the training 5th–95th percentile range. {supported_sentence} That description does not identify which feature caused the forest's decision.
+The predetermined example is LXi REIT, {EXAMPLE_ID}. It was fixed in the earlier exploratory run as the middle case in the sorted experimental list, and it was not chosen here because of its scores. Its highest price-and-volume score in the final ten sessions falls on {example.trading_date}, session {cell_int(example.relative_session)}. The saved model {flagged_word} that session. The daily return was {cell_float(example.observed_value):.1%}, compared with a training median of {cell_float(example.training_median):.1%} and a training 95th percentile of {cell_float(example.training_95th_percentile):.1%}. The absolute return, {cell_float(absolute_return.observed_value):.1%}, is above its training 95th percentile of {cell_float(absolute_return.training_95th_percentile):.1%}. Relative provider volume was {cell_float(relative_volume.observed_value):.2f}, above a training 95th percentile of {cell_float(relative_volume.training_95th_percentile):.2f}, and log provider volume was also above its training 95th percentile of {cell_float(log_volume.training_95th_percentile):.2f}. The high-low range was {cell_float(high_low.observed_value):.3f} and rolling volatility was {cell_float(volatility.observed_value):.3f}; both remained inside the training 5th–95th percentile range. {supported_sentence} That description does not identify which feature caused the forest's decision.
 
 For the price-only variant, the highest-scoring day was flagged in {price_counts['days']} events. Absolute return was above the training 95th percentile on {price_counts['Absolute daily return']} of those flagged days, and the high-low range was above it on {price_counts['High-low range']}.
 
@@ -483,16 +507,16 @@ def main() -> None:
             "Price-volume-market Isolation Forest",
         ),
     ])
-    if int(agreement.loc[0, "cases_compared"]) != len(ready_ids):
+    if cell_int(agreement.loc[0, "cases_compared"]) != len(ready_ids):
         raise SystemExit("Main comparison does not reconcile to the market-ready subset.")
-    if int(agreement.loc[1, "cases_compared"]) != 177:
+    if cell_int(agreement.loc[1, "cases_compared"]) != 177:
         raise SystemExit("Price-only versus Welch does not reconcile to 177.")
 
     scores = inputs["scores"]
     if (pd.to_datetime(scores["trading_date"]) >= pd.to_datetime(scores["verified_day0"])).any():
         raise SystemExit("A saved score date is not before Day 0.")
     event_flags = table.set_index("candidate_id")
-    contexts = []
+    contexts: list[pd.DataFrame] = []
     for variant, columns, flag_column, required_ids in (
         ("PRICE_AND_VOLUME_PROXY", PRICE_VOLUME_MARKET_FEATURES, "price_volume_if_event_flag", ready_ids),
         ("PRICE_ONLY", PRICE_FEATURES, "price_only_if_event_flag", ids),

@@ -12,8 +12,10 @@ import csv
 import hashlib
 import re
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -33,6 +35,17 @@ GF_SUMMARY_PATH = GF_PROCESSED / "gap_fill_qc_summary.csv"
 LC_LOG = LC_PROCESSED / "livecharts_london_queue_retrieval_log.txt"
 GF_LOG = GF_PROCESSED / "gap_fill_retrieval_log.txt"
 OUT = ROOT / "04_Clean_Data" / "Market_Data" / "Quality_Audit"
+
+# One CSV row, or one parsed price row, keyed by column name.
+Row = dict[str, str]
+# One saved source page: path, url, name, ticker, offset, html and an optional stooq flag.
+Page = dict[str, Any]
+# One parsed price file: path, error, rows, provider, prior and usable counts.
+PriceFile = dict[str, Any]
+# Per-candidate series choice: parsed files, selected file, rule text and prior counts.
+SeriesInfo = dict[str, Any]
+# One register record: string columns plus helper keys holding lists of strings.
+Record = dict[str, Any]
 
 # Half of one displayed penny, so a close of 10.005 against a high of 10.00
 # is treated as rounding. Strictly larger differences remain violations.
@@ -125,12 +138,12 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def read_dicts(path: Path) -> list[dict]:
+def read_dicts(path: Path) -> list[Row]:
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
 
-def write_dicts(path: Path, rows: list[dict], fields: list[str]) -> None:
+def write_dicts(path: Path, rows: list[Row], fields: list[str]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -138,7 +151,7 @@ def write_dicts(path: Path, rows: list[dict], fields: list[str]) -> None:
             writer.writerow({field: row.get(field, "") for field in fields})
 
 
-def blank_counts() -> dict:
+def blank_counts() -> dict[str, str]:
     return {field: "" for field in (
         "missing_open_count", "missing_high_count", "missing_low_count",
         "missing_close_count", "missing_volume_count", "zero_volume_count",
@@ -168,7 +181,7 @@ def is_london_closed(day: date) -> bool:
 
 
 def missing_london_days(earlier: date, later: date) -> list[date]:
-    missing = []
+    missing: list[date] = []
     cursor = earlier + timedelta(days=1)
     while cursor < later:
         if not is_london_closed(cursor):
@@ -251,7 +264,7 @@ def combine_identity(ticker_ok: bool, name_grade: str, ticker_conflict: bool) ->
 
 
 def price_files_for(candidate_id: str) -> list[Path]:
-    found = []
+    found: list[Path] = []
     for folder in (LC_PROCESSED, GF_PROCESSED):
         if folder.exists():
             found.extend(sorted(folder.glob(f"{candidate_id}_*.csv")))
@@ -259,7 +272,7 @@ def price_files_for(candidate_id: str) -> list[Path]:
 
 
 def raw_dirs_for(candidate_id: str, processed: Path | None) -> list[Path]:
-    dirs = []
+    dirs: list[Path] = []
     if processed is not None and "Gap_Fill" in str(processed):
         for folder in (
             GF_RAW / "LiveCharts" / candidate_id,
@@ -275,8 +288,8 @@ def raw_dirs_for(candidate_id: str, processed: Path | None) -> list[Path]:
     return dirs
 
 
-def load_price_file(path: Path) -> tuple[list[dict], str]:
-    rows = []
+def load_price_file(path: Path) -> tuple[list[Row], str]:
+    rows: list[Row] = []
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         fields = reader.fieldnames or []
@@ -299,7 +312,7 @@ def load_price_file(path: Path) -> tuple[list[dict], str]:
     return rows, provider
 
 
-def prior_style_pre(rows: list[dict], day0: str) -> int:
+def prior_style_pre(rows: list[Row], day0: str) -> int:
     """Match the collection script: any numeric close strictly before Day 0."""
     count = 0
     for row in rows:
@@ -329,8 +342,8 @@ def parse_number_text(value: str) -> str:
     return text
 
 
-def parse_html_rows(html: str) -> list[dict]:
-    parsed = []
+def parse_html_rows(html: str) -> list[Row]:
+    parsed: list[Row] = []
     for date_text, open_, high, low, close, volume in ROW_RE.findall(html):
         day, month, year = date_text.split("/")
         parsed.append({
@@ -353,8 +366,8 @@ def html_identity(html: str) -> tuple[str, str]:
     return norm_space(match.group(1)), norm_space(match.group(2))
 
 
-def scan_raw_pages(folder: Path) -> list[dict]:
-    pages = []
+def scan_raw_pages(folder: Path) -> list[Page]:
+    pages: list[Page] = []
     if not folder.exists():
         return pages
     html_paths = sorted(folder.glob("*.html")) + sorted(folder.glob("*/*.html"))
@@ -392,7 +405,7 @@ def near_split(ratio: float) -> bool:
 
 
 def dates_text(values: list[str], limit: int = 5) -> str:
-    unique = []
+    unique: list[str] = []
     for value in values:
         if value and value not in unique:
             unique.append(value)
@@ -401,11 +414,11 @@ def dates_text(values: list[str], limit: int = 5) -> str:
     return "; ".join(unique[:limit]) + f"; and {len(unique) - limit} more"
 
 
-def add_issue(issues: list[dict], **kwargs) -> None:
+def add_issue(issues: list[Row], **kwargs: str) -> None:
     issues.append({field: kwargs.get(field, "") for field in ISSUE_FIELDS})
 
 
-def select_reparse_ids(queue: list[dict], available: set[str]) -> list[str]:
+def select_reparse_ids(queue: list[Row], available: set[str]) -> list[str]:
     picked: list[str] = []
     cells: dict[tuple[str, str], str] = {}
     for row in queue:
@@ -421,8 +434,8 @@ def select_reparse_ids(queue: list[dict], available: set[str]) -> list[str]:
     for candidate_id in ("CAND0466", "CAND0156", "CAND0115", "CAND0255", "CAND0002"):
         if candidate_id in available:
             picked.append(candidate_id)
-    ordered = []
-    seen = set()
+    ordered: list[str] = []
+    seen: set[str] = set()
     for candidate_id in picked:
         if candidate_id not in seen:
             seen.add(candidate_id)
@@ -488,8 +501,8 @@ def main() -> int:
         "coverage": sha256(COVERAGE_PATH),
     }
 
-    known_price_ids = set()
-    orphan_files = []
+    known_price_ids: set[str] = set()
+    orphan_files: list[str] = []
     for folder in (LC_PROCESSED, GF_PROCESSED):
         for path in sorted(folder.glob("CAND*.csv")):
             match = re.match(r"(CAND\d+)_", path.name)
@@ -505,7 +518,7 @@ def main() -> int:
     raw_candidate_dirs = len([p for p in LC_RAW.glob("CAND*") if p.is_dir()]) if LC_RAW.exists() else 0
     gf_html_count = len(list((GF_RAW).glob("*/*/*.html"))) if GF_RAW.exists() else 0
 
-    link_problems = []
+    link_problems: list[str] = []
     for row in queue:
         candidate_id = row["candidate_id"]
         event = register.get(candidate_id)
@@ -528,15 +541,15 @@ def main() -> int:
         row["candidate_id"] for row in queue if row["offer_period_start"] != row["verified_day0"]
     ]
 
-    series_by_id: dict[str, dict] = {}
-    issues: list[dict] = []
-    navigation_notes = Counter()
-    identity_page_cache: dict[str, list[dict]] = {}
+    series_by_id: dict[str, SeriesInfo] = {}
+    issues: list[Row] = []
+    navigation_notes: Counter[str] = Counter()
+    identity_page_cache: dict[str, list[Page]] = {}
 
     for row in queue:
         candidate_id = row["candidate_id"]
         files = price_files_for(candidate_id)
-        parsed_files = []
+        parsed_files: list[PriceFile] = []
         for path in files:
             try:
                 price_rows, provider = load_price_file(path)
@@ -565,7 +578,7 @@ def main() -> int:
         queue_best = max(queue_files, key=lambda item: (item["prior"], len(item["rows"]), item["path"].name), default=None)
         gap_best = max(gap_files, key=lambda item: (item["prior"], len(item["rows"]), item["path"].name), default=None)
         if queue_best and queue_best["prior"] >= MIN_ANALYTICAL:
-            selected = queue_best
+            selected: PriceFile | None = queue_best
             selection_rule = "LiveCharts queue file because the collection rule keeps it once it has at least 150 numeric pre-Day-0 closes"
         elif gap_best and (queue_best is None or gap_best["prior"] >= queue_best["prior"]):
             selected = gap_best
@@ -584,10 +597,10 @@ def main() -> int:
     # Reproduce the reported count with the collection script's own definition.
     reproduced_200 = 0
     reproduced_150 = 0
-    reproduced_ids_200 = []
+    reproduced_ids_200: list[str] = []
     for row in queue:
         selected = series_by_id[row["candidate_id"]]["selected"]
-        prior = selected["prior"] if selected else 0
+        prior: int = selected["prior"] if selected else 0
         if prior >= PREFERRED_BUFFER:
             reproduced_200 += 1
             reproduced_ids_200.append(row["candidate_id"])
@@ -603,9 +616,9 @@ def main() -> int:
         candidate_id for candidate_id, info in series_by_id.items() if info["selected"]
     }
     reparse_ids = select_reparse_ids(queue, available_for_reparse)
-    reparse_results = []
+    reparse_results: list[dict[str, object]] = []
 
-    register_rows = []
+    register_rows: list[Record] = []
     for row in queue:
         candidate_id = row["candidate_id"]
         event = register.get(candidate_id, {})
@@ -613,7 +626,7 @@ def main() -> int:
         selected = info["selected"]
         unreadable = any(item["error"] for item in info["files"]) and selected is None
         no_data = selected is None or not selected["rows"]
-        record = {
+        record: Record = {
             "candidate_id": candidate_id,
             "offeree": row["offeree"],
             "historical_tidm": row["historical_ticker"],
@@ -643,8 +656,8 @@ def main() -> int:
             "qc_notes": "",
         }
         record.update(blank_counts())
-        notes = []
-        review_reasons = []
+        notes: list[str] = []
+        review_reasons: list[str] = []
 
         if info["files"] and any(item["error"] for item in info["files"]):
             for item in info["files"]:
@@ -673,9 +686,9 @@ def main() -> int:
             register_rows.append(record)
             continue
 
-        rows = selected["rows"]
-        path = selected["path"]
-        provider = selected["provider"] or "UNSTATED"
+        rows: list[Row] = selected["rows"]
+        path: Path = selected["path"]
+        provider: str = selected["provider"] or "UNSTATED"
         record["market_data_provider"] = provider
         record["processed_source_path"] = rel(path)
         record["total_market_rows"] = str(len(rows))
@@ -692,21 +705,21 @@ def main() -> int:
 
         # Identity from saved pages for the selected series.
         page_dirs = raw_dirs_for(candidate_id, path)
-        pages = []
+        pages: list[Page] = []
         for folder in page_dirs:
             pages.extend(scan_raw_pages(folder))
         identity_page_cache[candidate_id] = pages
         raw_path_text = "; ".join(rel(folder) for folder in page_dirs)
         record["raw_source_path"] = raw_path_text
-        tickers = [page["ticker"] for page in pages if page.get("ticker")]
-        names = [page["name"] for page in pages if page.get("name")]
+        tickers: list[str] = [page["ticker"] for page in pages if page.get("ticker")]
+        names: list[str] = [page["name"] for page in pages if page.get("name")]
         ticker_conflict = len(set(tickers)) > 1
         page_ticker = tickers[0] if tickers else ""
         page_name = names[0] if names else ""
         ticker_ok = bool(page_ticker) and page_ticker == row["historical_ticker"]
         if provider == "Stooq":
             # Stooq filenames drop a trailing stop. CABP.UK is not a company-name check.
-            file_ticker = pages[0]["ticker"] if pages else ""
+            file_ticker: str = pages[0]["ticker"] if pages else ""
             historical_stem = row["historical_ticker"].rstrip(".").upper()
             ticker_ok = file_ticker.upper() == historical_stem
             name_grade = "NONE"
@@ -750,11 +763,11 @@ def main() -> int:
         if html_pages:
             # Primary and alternative retrievals are separate folders. The same offset
             # in both is a second attempt, not a repeated page inside one series.
-            by_folder = {}
+            by_folder: dict[Path, list[Page]] = {}
             for page in html_pages:
                 by_folder.setdefault(page["path"].parent, []).append(page)
             for folder_pages in by_folder.values():
-                offsets = [page["offset"] for page in folder_pages]
+                offsets: list[int] = [page["offset"] for page in folder_pages]
                 if len(offsets) != len(set(offsets)):
                     navigation_notes["repeated_offset"] += 1
                     add_issue(
@@ -784,9 +797,9 @@ def main() -> int:
         # Price and volume QC on the full saved series. Pass/fail uses pre-Day-0 rows.
         day0 = row["verified_day0"]
         day0_date = parse_iso(day0)
-        pre_rows = []
-        post_rows = []
-        bad_dates = []
+        pre_rows: list[Row] = []
+        post_rows: list[Row] = []
+        bad_dates: list[str] = []
         for item in rows:
             parsed_date = parse_iso(item["date"])
             if parsed_date is None:
@@ -815,7 +828,7 @@ def main() -> int:
             )
             review_reasons.append("bad_dates")
 
-        def field_counts(subset: list[dict]) -> dict:
+        def field_counts(subset: list[Row]) -> dict[str, int]:
             counts = {
                 "missing_open": 0, "missing_high": 0, "missing_low": 0, "missing_close": 0,
                 "missing_volume": 0, "zero_volume": 0, "negative_volume": 0,
@@ -829,14 +842,14 @@ def main() -> int:
                         counts[key] += 1
                     elif to_float(text) is None:
                         counts["non_numeric_price"] += 1
-                    elif to_float(text) <= 0:
+                    elif cast(float, to_float(text)) <= 0:
                         counts["nonpositive_price"] += 1
                 volume_text = item["volume"].strip()
                 if volume_text == "":
                     counts["missing_volume"] += 1
                 elif to_float(volume_text) is None:
                     counts["non_numeric_volume"] += 1
-                elif to_float(volume_text) < 0:
+                elif cast(float, to_float(volume_text)) < 0:
                     counts["negative_volume"] += 1
                 elif to_float(volume_text) == 0:
                     counts["zero_volume"] += 1
@@ -868,11 +881,11 @@ def main() -> int:
         record["zero_volume_count"] = str(full_counts["zero_volume"])
         record["negative_volume_count"] = str(full_counts["negative_volume"])
 
-        date_groups: dict[str, list[dict]] = defaultdict(list)
+        date_groups: defaultdict[str, list[Row]] = defaultdict(list)
         for item in rows:
             date_groups[item["date"]].append(item)
         duplicate_dates = {key: values for key, values in date_groups.items() if len(values) > 1}
-        conflict_dates = []
+        conflict_dates: list[str] = []
         for key, values in duplicate_dates.items():
             signature = {
                 (item["open"], item["high"], item["low"], item["close"], item["volume"])
@@ -970,9 +983,9 @@ def main() -> int:
             )
 
         # Usable pre-event sessions: unique weekday dates, positive numeric close, strictly before Day 0.
-        usable_dates = []
-        seen_dates = set()
-        weekend_dates = []
+        usable_dates: list[str] = []
+        seen_dates: set[str] = set()
+        weekend_dates: list[str] = []
         fractional_volume = 0
         for item in sorted(pre_rows, key=lambda entry: entry["date"]):
             parsed_date = parse_iso(item["date"])
@@ -1017,14 +1030,14 @@ def main() -> int:
             review_reasons.append("fractional_volume")
 
         # Price jumps, possible splits, unit-scale breaks. Pre-event only for blocking.
-        ordered_pre = []
+        ordered_pre: list[Row] = []
         for day in usable_dates:
             matches = [item for item in pre_rows if item["date"] == day]
             ordered_pre.append(matches[0])
-        jump_dates = []
-        unit_dates = []
-        split_dates = []
-        previous_close = None
+        jump_dates: list[str] = []
+        unit_dates: list[str] = []
+        split_dates: list[str] = []
+        previous_close: float | None = None
         previous_date = ""
         for item in ordered_pre:
             close = to_float(item["close"])
@@ -1070,7 +1083,7 @@ def main() -> int:
         else:
             record["possible_corporate_action_issue"] = "NONE_OBSERVED"
         # Fivefold breaks on or after Day 0 are recorded, but they do not enter the pre-event series.
-        post_unit = []
+        post_unit: list[str] = []
         previous_close = None
         previous_date = ""
         for item in sorted(day0_rows + post_rows, key=lambda entry: entry["date"]):
@@ -1109,7 +1122,7 @@ def main() -> int:
         elif day0_date and is_london_closed(day0_date):
             record["day0_alignment_status"] = "DAY0_NOT_A_LONDON_SESSION"
         elif usable_dates and day0_date:
-            last_pre = parse_iso(usable_dates[-1])
+            last_pre = cast(date, parse_iso(usable_dates[-1]))
             gap_days = missing_london_days(last_pre, day0_date)
             if not gap_days:
                 record["day0_alignment_status"] = "PRIOR_SESSION_PRESENT_DAY0_ROW_ABSENT"
@@ -1131,8 +1144,8 @@ def main() -> int:
             record["day0_alignment_status"] = "NO_PRE_EVENT_SESSION"
 
         # Gaps inside the preferred 200 or available usable block.
-        window_dates = [parse_iso(day) for day in usable_dates[-PREFERRED_BUFFER:]]
-        internal_gaps = []
+        window_dates = [cast(date, parse_iso(day)) for day in usable_dates[-PREFERRED_BUFFER:]]
+        internal_gaps: list[str] = []
         for earlier, later in zip(window_dates, window_dates[1:]):
             missed = missing_london_days(earlier, later)
             if len(missed) >= 5:
@@ -1209,31 +1222,31 @@ def main() -> int:
         register_rows.append(record)
 
     # Overlap after every window is known.
-    by_id = {row["candidate_id"]: row for row in register_rows}
-    overlap_pairs = []
+    by_id: dict[str, Record] = {row["candidate_id"]: row for row in register_rows}
+    overlap_pairs: list[tuple[str, str, bool, str | bool | None, str | bool]] = []
     for left in register_rows:
-        left_dates = left.get("_usable_dates") or []
+        left_dates: list[str] = left.get("_usable_dates") or []
         if not left_dates:
             continue
         window_start = left_dates[-MIN_ANALYTICAL] if len(left_dates) >= MIN_ANALYTICAL else left_dates[0]
         for right in register_rows:
             if right["candidate_id"] <= left["candidate_id"]:
                 continue
-            same_isin = left.get("_isin") and left.get("_isin") == right.get("_isin")
-            same_ticker = left["historical_tidm"] and left["historical_tidm"] == right["historical_tidm"]
+            same_isin: str | bool | None = left.get("_isin") and left.get("_isin") == right.get("_isin")
+            same_ticker: str | bool = left["historical_tidm"] and left["historical_tidm"] == right["historical_tidm"]
             same_name = strip_legal(left["offeree"]) == strip_legal(right["offeree"])
             if not (same_isin or same_ticker or same_name):
                 continue
-            right_day = right["verified_day0"]
-            contaminates = window_start <= right_day <= left["verified_day0"]
-            right_dates = right.get("_usable_dates") or []
+            right_day: str = right["verified_day0"]
+            contaminates: bool = window_start <= right_day <= left["verified_day0"]
+            right_dates: list[str] = right.get("_usable_dates") or []
             if right_dates:
                 right_start = right_dates[-MIN_ANALYTICAL] if len(right_dates) >= MIN_ANALYTICAL else right_dates[0]
                 contaminates = contaminates or right_start <= left["verified_day0"] <= right["verified_day0"]
             if contaminates or same_isin or same_ticker:
                 overlap_pairs.append((left["candidate_id"], right["candidate_id"], contaminates, same_isin, same_ticker))
     for left_id, right_id, contaminates, same_isin, same_ticker in overlap_pairs:
-        reason = []
+        reason: list[str] = []
         if same_isin:
             reason.append("same ISIN")
         if same_ticker:
@@ -1273,12 +1286,12 @@ def main() -> int:
                 "note": "No HTML page to reparse" if not html_pages else "No selected series",
             })
             continue
-        parsed = []
+        parsed: list[Row] = []
         for page in html_pages:
             for item in parse_html_rows(page["html"]):
                 item["source_url"] = page["url"]
                 parsed.append(item)
-        collapsed = {}
+        collapsed: dict[str, Row] = {}
         conflict = 0
         for item in parsed:
             previous = collapsed.get(item["date"])
@@ -1287,8 +1300,8 @@ def main() -> int:
                 continue
             if any(previous[field] != item[field] for field in ("open", "high", "low", "close", "volume")):
                 conflict += 1
-        processed = {item["date"]: item for item in selected["rows"]}
-        disagreements = []
+        processed: dict[str, Row] = {item["date"]: item for item in selected["rows"]}
+        disagreements: list[str] = []
         for day, item in collapsed.items():
             saved = processed.get(day)
             if saved is None:
@@ -1333,7 +1346,7 @@ def main() -> int:
     stooq_record = by_id.get("CAND0466")
     stooq_raw = GF_RAW / "Stooq" / "CAND0466"
     if stooq_record and stooq_raw.exists() and series_by_id["CAND0466"]["selected"]:
-        raw_rows = {}
+        raw_rows: dict[str, list[str]] = {}
         for text_path in stooq_raw.glob("*.txt"):
             lines = text_path.read_text(encoding="utf-8", errors="replace").splitlines()[1:]
             for line in lines:
@@ -1342,7 +1355,7 @@ def main() -> int:
                     continue
                 iso = f"{parts[2][0:4]}-{parts[2][4:6]}-{parts[2][6:8]}"
                 raw_rows[iso] = parts
-        saved_rows = {item["date"]: item for item in series_by_id["CAND0466"]["selected"]["rows"]}
+        saved_rows: dict[str, Row] = {item["date"]: item for item in series_by_id["CAND0466"]["selected"]["rows"]}
         mismatches = 0
         for day, parts in raw_rows.items():
             saved = saved_rows.get(day)
@@ -1359,12 +1372,12 @@ def main() -> int:
         )
 
     # History and short-case tables.
-    history_rows = []
-    short_rows = []
+    history_rows: list[Row] = []
+    short_rows: list[Row] = []
     for record in register_rows:
         event = register.get(record["candidate_id"], {})
         queue_row = next(item for item in queue if item["candidate_id"] == record["candidate_id"])
-        usable_text = record["pre_day0_usable_sessions"]
+        usable_text: str = record["pre_day0_usable_sessions"]
         history_rows.append({
             "candidate_id": record["candidate_id"],
             "offeree": record["offeree"],
@@ -1419,7 +1432,7 @@ def main() -> int:
             })
 
     # Drop helper keys before writing the register.
-    public_rows = []
+    public_rows: list[Row] = []
     for record in register_rows:
         public_rows.append({field: record.get(field, "") for field in REGISTER_FIELDS})
 
@@ -1467,7 +1480,7 @@ def main() -> int:
             lines.append("| " + " | ".join(cells) + " |")
         return "\n".join(lines)
 
-    def ids_with(predicate) -> list[str]:
+    def ids_with(predicate: Callable[[Row], bool]) -> list[str]:  # pyright: ignore[reportUnusedFunction]
         return [row["candidate_id"] for row in public_rows if predicate(row)]
 
     major_ohlc = [
@@ -1498,10 +1511,10 @@ def main() -> int:
     reported_200 = sum(1 for row in coverage.values() if row.get("at_least_200") == "YES")
     reported_150 = sum(1 for row in coverage.values() if row.get("at_least_150") == "YES")
 
-    def example_list(rows: list[dict], limit: int = 12) -> str:
+    def example_list(rows: list[Row], limit: int = 12) -> str:
         if not rows:
             return "None."
-        parts = []
+        parts: list[str] = []
         for row in rows[:limit]:
             parts.append(
                 f"{row['candidate_id']} {row.get('offeree', '')} ({row.get('observed_values') or row.get('identity_evidence_level') or row.get('possible_unit_issue') or ''})"

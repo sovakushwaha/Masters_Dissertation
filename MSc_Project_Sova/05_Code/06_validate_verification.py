@@ -6,10 +6,13 @@ counts, and, when a before-image is supplied, which rows and protected fields
 changed.
 """
 
+from __future__ import annotations
+
 import argparse
 import csv
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 
 DEFAULT_REGISTER = (
@@ -47,15 +50,18 @@ RAW_FIELDS = [
     "final_exclusion_reason",
 ]
 
+# One register row from csv.DictReader.
+Row = dict[str, str]
 
-def read_register(path):
+
+def read_register(path: Path) -> list[Row]:
     with path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     return rows
 
 
-def validate_register(rows, raw_bytes=None):
-    errors = []
+def validate_register(rows: list[Row], raw_bytes: bytes | None = None) -> list[str]:
+    errors: list[str] = []
     ids = [row["candidate_id"] for row in rows]
     if len(rows) != 310:
         errors.append(f"row count is {len(rows)}, expected 310")
@@ -79,13 +85,15 @@ def validate_register(rows, raw_bytes=None):
     return errors
 
 
-def compare_registers(before_rows, after_rows, allowed_ids):
-    errors = []
+def compare_registers(
+    before_rows: list[Row], after_rows: list[Row], allowed_ids: set[str]
+) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
     before_by_id = {row["candidate_id"]: row for row in before_rows}
     after_by_id = {row["candidate_id"]: row for row in after_rows}
     if set(before_by_id) != set(after_by_id):
         errors.append("candidate ID set changed")
-    changed = []
+    changed: list[str] = []
     for cid in before_by_id:
         if before_by_id[cid] != after_by_id[cid]:
             changed.append(cid)
@@ -100,15 +108,15 @@ def compare_registers(before_rows, after_rows, allowed_ids):
     return errors, changed
 
 
-def report_listing_gaps(rows):
+def report_listing_gaps(rows: list[Row]) -> None:
     """Report listing and ticker completeness. This does not decide Day 0 or eligibility."""
     verified = [row for row in rows if row["verification_overall_status"] == "VERIFIED"]
     missing_market = [
         row["candidate_id"] for row in verified if not row["verified_market"].strip()
     ]
     london_markers = ("AIM", "Main Market", "Official List")
-    missing_ticker = []
-    no_traded_line = []
+    missing_ticker: list[str] = []
+    no_traded_line: list[str] = []
     for row in verified:
         market = row["verified_market"]
         ticker = row["historical_ticker"].strip()
@@ -124,7 +132,7 @@ def report_listing_gaps(rows):
     print(f"review_listing_status {dict(review_listing)}")
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--register", type=Path, default=DEFAULT_REGISTER)
     parser.add_argument("--before", type=Path, help="CSV image from before this run")
@@ -133,19 +141,19 @@ def main(argv=None):
         help="Comma-separated candidate IDs that this run was allowed to change",
     )
     args = parser.parse_args(argv)
-    raw_bytes = args.register.read_bytes()
+    raw_bytes: bytes = args.register.read_bytes()
     rows = read_register(args.register)
     errors = validate_register(rows, raw_bytes)
-    changed = []
+    changed: list[str] = []
     if args.before:
         if not args.allowed:
             errors.append("--allowed is required when --before is set")
         else:
-            allowed = {item.strip() for item in args.allowed.split(",") if item.strip()}
+            allowed: set[str] = {item.strip() for item in args.allowed.split(",") if item.strip()}
             before_rows = read_register(args.before)
             compare_errors, changed = compare_registers(before_rows, rows, allowed)
             errors.extend(compare_errors)
-    status_counts = Counter(row["verification_overall_status"] for row in rows)
+    status_counts: Counter[str] = Counter(row["verification_overall_status"] for row in rows)
     print(f"rows {len(rows)}")
     print(f"unique {len({row['candidate_id'] for row in rows})}")
     print(f"status {dict(status_counts)}")

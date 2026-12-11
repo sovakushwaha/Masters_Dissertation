@@ -5,12 +5,17 @@ It does not research companies, verify listings, tickers or Day 0, or
 decide final eligibility.
 """
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import sys
 from collections import Counter
 from pathlib import Path
 
+
+# One row of a CSV register: column name -> cell text.
+Row = dict[str, str]
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CANDIDATE_DIRECTORY = PROJECT_ROOT / "04_Clean_Data" / "Takeover_Panel_Candidates"
@@ -146,7 +151,7 @@ PROTECTED_INPUTS = [
 ]
 
 
-def sha256_checksum(file_path):
+def sha256_checksum(file_path: Path) -> str:
     """Return the SHA-256 checksum of a file without changing it."""
     digest = hashlib.sha256()
     with file_path.open("rb") as file_handle:
@@ -155,20 +160,20 @@ def sha256_checksum(file_path):
     return digest.hexdigest()
 
 
-def checksums_for_inputs():
+def checksums_for_inputs() -> dict[Path, str]:
     """Checksum the screening register and the other files that must stay unchanged."""
     return {path: sha256_checksum(path) for path in PROTECTED_INPUTS}
 
 
-def read_screening_register():
+def read_screening_register() -> list[Row]:
     """Read the preliminary screening register."""
     with SCREENING_REGISTER_CSV.open(newline="", encoding="utf-8") as csv_file:
         return list(csv.DictReader(csv_file))
 
 
-def build_verification_row(screening_row):
+def build_verification_row(screening_row: Row) -> Row:
     """Copy one carried-forward candidate and leave the evidence fields empty."""
-    verification_row = {field_name: screening_row[field_name] for field_name in COPIED_FIELDS}
+    verification_row: Row = {field_name: screening_row[field_name] for field_name in COPIED_FIELDS}
     verification_row["offer_period_start"] = screening_row["offer_period_start_clean"]
     for field_name in NOT_STARTED_FIELDS:
         verification_row[field_name] = "NOT_STARTED"
@@ -178,9 +183,9 @@ def build_verification_row(screening_row):
     return verification_row
 
 
-def validate_register(screening_rows, verification_rows):
+def validate_register(screening_rows: list[Row], verification_rows: list[Row]) -> list[str]:
     """Check that only the 310 carried-forward candidates were copied."""
-    errors = []
+    errors: list[str] = []
     if len(verification_rows) != 310:
         errors.append(f"Expected 310 verification rows, found {len(verification_rows)}.")
 
@@ -232,7 +237,7 @@ def validate_register(screening_rows, verification_rows):
     return errors
 
 
-def write_register(verification_rows):
+def write_register(verification_rows: list[Row]) -> None:
     """Write the new verification register."""
     OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
     with REGISTER_CSV.open("w", newline="", encoding="utf-8") as csv_file:
@@ -242,7 +247,7 @@ def write_register(verification_rows):
             writer.writerow({field_name: row[field_name] for field_name in REGISTER_COLUMNS})
 
 
-def markdown_table(headers, rows):
+def markdown_table(headers: list[str], rows: list[list[object]]) -> str:
     """Build a simple Markdown table."""
     header_line = "| " + " | ".join(headers) + " |"
     separator_line = "| " + " | ".join("---" for _ in headers) + " |"
@@ -250,29 +255,29 @@ def markdown_table(headers, rows):
     return "\n".join([header_line, separator_line, *body])
 
 
-def ordered_count_rows(counter, preferred_order):
+def ordered_count_rows(counter: Counter[str], preferred_order: list[str]) -> list[list[object]]:
     """List known categories first, then any unexpected labels."""
-    rows = [[label, counter[label]] for label in preferred_order if counter[label]]
+    rows: list[list[object]] = [[label, counter[label]] for label in preferred_order if counter[label]]
     for label, count in sorted(counter.items()):
         if label not in preferred_order:
             rows.append([label, count])
     return rows
 
 
-def write_summary(verification_rows, checksums_match):
+def write_summary(verification_rows: list[Row], checksums_match: bool) -> None:
     """Write the verification-register summary from the rows just created."""
-    period_counts = Counter(row["source_period"] for row in verification_rows)
-    lifecycle_counts = Counter(row["lifecycle_review_status"] for row in verification_rows)
-    commencement_counts = Counter(row["commencement_type"] for row in verification_rows)
-    multiple_rows = [
+    period_counts: Counter[str] = Counter(row["source_period"] for row in verification_rows)
+    lifecycle_counts: Counter[str] = Counter(row["lifecycle_review_status"] for row in verification_rows)
+    commencement_counts: Counter[str] = Counter(row["commencement_type"] for row in verification_rows)
+    multiple_rows: list[Row] = [
         row for row in verification_rows
         if row["lifecycle_review_status"] == "MULTIPLE_LIFECYCLE_RECORDS"
     ]
-    special_rows = [
+    special_rows: list[Row] = [  # pyright: ignore[reportUnusedVariable]
         row for row in verification_rows
         if row["candidate_id"] in SPECIAL_EVENT_CANDIDATE_IDS
     ]
-    commencement_rows = [
+    commencement_rows: list[list[object]] = [
         [label, count]
         for label, count in sorted(commencement_counts.items(), key=lambda item: (-item[1], item[0]))
     ]
@@ -334,11 +339,11 @@ A small pilot batch will be selected from this register for authoritative manual
     SUMMARY_PATH.write_text(summary, encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Create the empty verification register only when the row rules are met."""
     checksum_before = checksums_for_inputs()
     screening_rows = read_screening_register()
-    verification_rows = [
+    verification_rows: list[Row] = [
         build_verification_row(row)
         for row in screening_rows
         if row["preliminary_screening_status"] == "CARRY_FORWARD"

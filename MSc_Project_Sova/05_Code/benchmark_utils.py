@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -18,6 +19,9 @@ LISTING_PATH = ROOT / "04_Clean_Data" / "Market_Data_Eligibility" / "day0_listin
 FTAS_PATH = BENCHMARK_DIR / "ftse_all_share_daily.csv"
 FTAI_PATH = BENCHMARK_DIR / "ftse_aim_all_share_daily.csv"
 
+
+
+# ------7 features used in the anomaly detection models--------------
 MAIN_FEATURES = [
     "daily_return",
     "absolute_daily_return",
@@ -29,24 +33,37 @@ MAIN_FEATURES = [
 ]
 
 
-def parse_iso(value: str) -> date | None:
+def parse_iso(value: object) -> date | None:
     try:
         return datetime.strptime(str(value)[:10], "%Y-%m-%d").date()
     except (TypeError, ValueError):
         return None
 
 
-def load_listing_segments(path: Path = LISTING_PATH) -> dict[str, dict]:
+# pandas types every itertuples() cell as a general "Scalar" (which could even
+# be bytes or complex), so the type checker rejects it for str() or float()
+# uses. These two helpers state what the cells hold; nothing is converted.
+def cell_text(value: object) -> str:
+    """A cell from read_csv(dtype=str). A blank cell would still be NaN, as before."""
+    return cast(str, value)
+
+
+def cell_float(value: object) -> float:
+    """float() of one cell. Raises TypeError or ValueError exactly like float()."""
+    return float(cast(float, value))
+
+
+def load_listing_segments(path: Path = LISTING_PATH) -> dict[str, dict[str, str]]:
     frame = pd.read_csv(path, dtype=str)
     required = {"candidate_id", "listing_segment", "benchmark_ticker"}
     missing = required - set(frame.columns)
     if missing:
         raise SystemExit(f"Listing register is missing columns: {sorted(missing)}")
     return {
-        row.candidate_id: {
-            "listing_segment": row.listing_segment,
-            "benchmark_ticker": row.benchmark_ticker,
-            "classification_source": getattr(row, "classification_source", ""),
+        cell_text(row.candidate_id): {
+            "listing_segment": cell_text(row.listing_segment),
+            "benchmark_ticker": cell_text(row.benchmark_ticker),
+            "classification_source": cell_text(getattr(row, "classification_source", "")),
         }
         for row in frame.itertuples(index=False)
     }
@@ -60,7 +77,7 @@ def load_index_close_map(path: Path) -> dict[date, float]:
     for row in frame.itertuples(index=False):
         day = parse_iso(row.Date)
         try:
-            close = float(row.Close)
+            close = cell_float(row.Close)
         except (TypeError, ValueError):
             continue
         if day is None or not np.isfinite(close) or close <= 0:
@@ -79,7 +96,7 @@ def index_return_map(closes: dict[date, float]) -> dict[date, float]:
             returns[day] = (close / previous) - 1.0
     return returns
 
-
+# --------------------market adjusted return calculations-------------------------
 def load_benchmark_returns() -> dict[str, dict[date, float]]:
     return {
         "^FTAS": index_return_map(load_index_close_map(FTAS_PATH)),
@@ -108,12 +125,11 @@ def apply_market_adjusted_column(
     benchmark_returns: dict[str, dict[date, float]],
 ) -> pd.DataFrame:
     returns = benchmark_returns[benchmark_ticker]
-    values = []
+    values: list[float] = []
     for row in frame.itertuples(index=False):
         day = parse_iso(row.trading_date)
-        company_return = row.daily_return
         try:
-            company_return = float(company_return)
+            company_return = cell_float(row.daily_return)
         except (TypeError, ValueError):
             company_return = np.nan
         values.append(market_adjusted_return(company_return, day, returns))

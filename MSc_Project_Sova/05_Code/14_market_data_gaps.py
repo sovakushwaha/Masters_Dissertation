@@ -19,6 +19,7 @@ import urllib.request
 import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE = ROOT / "04_Clean_Data" / "Market_Data_Eligibility" / "provisional_london_market_data_queue.csv"
@@ -50,6 +51,11 @@ ROW_RE = re.compile(
 )
 MORE_RE = re.compile(r'href="(\./historic-data-[^"]+)"', re.I)
 STOPWORDS = {"plc", "limited", "ltd", "group", "the", "and", "company", "holdings"}
+
+# One CSV row (queue, LiveCharts summary) or one daily price row; all values are text.
+Row = dict[str, str]
+# A provider result or summary row whose values mix text, ints, bools and nested rows.
+Record = dict[str, Any]
 
 
 def log(lines: list[str], message: str) -> None:
@@ -115,8 +121,8 @@ def parse_number(value: str) -> str:
     return "" if text in {"", "-", "n/a", "na"} else text
 
 
-def parse_rows(html: str, source_url: str, candidate_id: str, source: str) -> list[dict]:
-    rows = []
+def parse_rows(html: str, source_url: str, candidate_id: str, source: str) -> list[Row]:
+    rows: list[Row] = []
     for date_text, open_, high, low, close, volume in ROW_RE.findall(html):
         day, month, year = date_text.split("/")
         rows.append({
@@ -140,7 +146,7 @@ def offset_of(url: str) -> int:
 
 def next_page(html: str, current_url: str) -> str:
     current_offset = offset_of(current_url)
-    candidates = []
+    candidates: list[tuple[int, str]] = []
     for href in MORE_RE.findall(html):
         absolute = urllib.parse.urljoin(current_url, href)
         new_offset = offset_of(absolute)
@@ -166,9 +172,9 @@ def to_float(value: str) -> float | None:
         return None
 
 
-def collapse_duplicates(rows: list[dict]) -> list[dict]:
+def collapse_duplicates(rows: list[Row]) -> list[Row]:
     rows = sorted(rows, key=lambda row: (row["Date"], row["source_url"]))
-    kept = []
+    kept: list[Row] = []
     seen: set[str] = set()
     for row in rows:
         if row["Date"] in seen:
@@ -185,17 +191,17 @@ def save_page(candidate_id: str, provider: str, index: int, url: str, body: byte
     (folder / f"p{index:03d}.url").write_text(url + "\n")
 
 
-def pre_count(rows: list[dict], day0: str) -> int:
+def pre_count(rows: list[Row], day0: str) -> int:
     return sum(1 for row in rows if row["Date"] < day0 and to_float(row["Close"]) is not None)
 
 
-def qc_summary(rows: list[dict], day0: str, meta: dict) -> dict:
+def qc_summary(rows: list[Row], day0: str, meta: Record) -> Record:
     dates = [row["Date"] for row in rows]
     pre = pre_count(rows, day0)
     day0_present = any(row["Date"] == day0 for row in rows)
     missing_volume = sum(row["Volume"] == "" for row in rows)
     zero_volume = sum(to_float(row["Volume"]) == 0 for row in rows)
-    issues = []
+    issues: list[str] = []
     if not day0_present:
         issues.append("Day 0 session absent")
     if missing_volume:
@@ -207,7 +213,7 @@ def qc_summary(rows: list[dict], day0: str, meta: dict) -> dict:
     elif pre < TARGET_PRE_DAY0:
         issues.append(f"pre-Day-0 sessions {pre} below {TARGET_PRE_DAY0}")
     status = "PASS" if not issues else "REVIEW_REQUIRED"
-    out = {
+    out: Record = {
         **meta,
         "first_date": dates[0] if dates else "",
         "last_date": dates[-1] if dates else "",
@@ -222,7 +228,7 @@ def qc_summary(rows: list[dict], day0: str, meta: dict) -> dict:
     return out
 
 
-def write_csv(path: Path, rows: list[dict]) -> None:
+def write_csv(path: Path, rows: list[Row] | list[Record]) -> None:
     if not rows:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -232,15 +238,15 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
-def livecharts_deep(member: dict, lines: list[str]) -> dict:
+def livecharts_deep(member: Row, lines: list[str]) -> Record:
     candidate_id = member["candidate_id"]
     tidm = member["historical_ticker"]
     day0 = member["verified_day0"]
     window_start = (datetime.strptime(day0, "%Y-%m-%d").date() - timedelta(days=450)).isoformat()
     url = historic_url(tidm)
-    pages = []
-    combined: list[dict] = []
-    notes = []
+    pages: list[tuple[str, str]] = []
+    combined: list[Row] = []
+    notes: list[str] = []
     identity_mode = ""
 
     for index in range(MAX_PAGES):
@@ -313,7 +319,7 @@ def livecharts_deep(member: dict, lines: list[str]) -> dict:
     }
 
 
-def stooq_rows(member: dict, lines: list[str]) -> dict:
+def stooq_rows(member: Row, lines: list[str]) -> Record:
     if not STOOQ_ZIP.exists():
         return {"ok": False, "rows": [], "provider": "Stooq", "notes": "d_uk_txt.zip missing"}
     tidm = member["historical_ticker"].strip().rstrip(".").lower()
@@ -328,7 +334,7 @@ def stooq_rows(member: dict, lines: list[str]) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / target).write_bytes(raw)
     text = raw.decode("utf-8", "replace")
-    rows = []
+    rows: list[Row] = []
     for line in text.splitlines()[1:]:
         if not line.strip():
             continue
@@ -363,9 +369,9 @@ def stooq_rows(member: dict, lines: list[str]) -> dict:
     }
 
 
-def yahoo_rows(member: dict, lines: list[str]) -> dict:
+def yahoo_rows(member: Row, lines: list[str]) -> Record:
     try:
-        import yfinance as yf
+        import yfinance as yf  # pyright: ignore[reportMissingTypeStubs]
     except ImportError:
         return {"ok": False, "rows": [], "provider": "Yahoo", "notes": "yfinance not installed"}
     tidm = member["historical_ticker"].strip()
@@ -377,7 +383,7 @@ def yahoo_rows(member: dict, lines: list[str]) -> dict:
     start = (datetime.strptime(day0, "%Y-%m-%d").date() - timedelta(days=500)).isoformat()
     end = (datetime.strptime(day0, "%Y-%m-%d").date() + timedelta(days=5)).isoformat()
     try:
-        frame = yf.download(symbol, start=start, end=end, progress=False, threads=False, auto_adjust=False)
+        frame = yf.download(symbol, start=start, end=end, progress=False, threads=False, auto_adjust=False)  # pyright: ignore[reportUnknownMemberType]
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "rows": [], "provider": "Yahoo", "notes": f"download error {exc}"}
     if frame is None or getattr(frame, "empty", True):
@@ -385,9 +391,9 @@ def yahoo_rows(member: dict, lines: list[str]) -> dict:
         return {"ok": False, "rows": [], "provider": "Yahoo", "notes": f"{symbol} empty/delisted"}
     if hasattr(frame.columns, "levels"):
         frame.columns = [col[0] if isinstance(col, tuple) else col for col in frame.columns]
-    rows = []
+    rows: list[Row] = []
     for idx, row in frame.iterrows():
-        date = idx.date().isoformat() if hasattr(idx, "date") else str(idx)[:10]
+        date = cast(datetime, idx).date().isoformat() if hasattr(idx, "date") else str(idx)[:10]
         def cell(name: str) -> str:
             value = row.get(name, "")
             if value == "" or value != value:
@@ -426,8 +432,8 @@ def yahoo_rows(member: dict, lines: list[str]) -> dict:
     }
 
 
-def choose_best(results: list[dict], day0: str) -> dict | None:
-    scored = []
+def choose_best(results: list[Record], day0: str) -> Record | None:
+    scored: list[tuple[int, int, Record]] = []
     for result in results:
         if not result.get("ok") or not result.get("rows"):
             continue
@@ -444,7 +450,7 @@ def main() -> int:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     queue = {row["candidate_id"]: row for row in csv.DictReader(QUEUE.open(newline=""))}
     lc_rows = list(csv.DictReader(LC_SUMMARY.open(newline="")))
-    gaps = []
+    gaps: list[Row] = []
     for row in lc_rows:
         pre = int(row.get("pre_day0_sessions") or 0)
         if row.get("pilot_qc_status") == "RETRIEVAL_FAILED" or pre < MIN_PRE_DAY0:
@@ -456,13 +462,13 @@ def main() -> int:
         f"gaps {len(gaps)}",
         f"stooq_zip {STOOQ_ZIP.exists()}",
     ]
-    gap_summaries = []
+    gap_summaries: list[Record] = []
 
     for index, member in enumerate(gaps):
         cid = member["candidate_id"]
         day0 = member["verified_day0"]
         log(lines, f"=== {cid} {member['historical_ticker']} {member['offeree']} ===")
-        attempts = []
+        attempts: list[Record] = []
 
         # 1) LiveCharts retry with relaxed identity
         attempts.append(livecharts_deep(member, lines))
@@ -502,7 +508,7 @@ def main() -> int:
             log(lines, f"{cid} FAILED all providers")
             continue
 
-        rows = best["rows"]
+        rows: list[Row] = best["rows"]
         out = PROCESSED_DIR / f"{cid}_{member['historical_ticker'].replace('/', '_')}_{best['provider'].lower()}.csv"
         write_csv(out, [{k: row[k] for k in ("Date", "Open", "High", "Low", "Close", "Volume", "candidate_id", "source", "source_url")} for row in rows])
         summary = qc_summary(rows, day0, {
@@ -524,8 +530,8 @@ def main() -> int:
     write_csv(SUMMARY_PATH, gap_summaries)
 
     # Combined coverage: prefer original LiveCharts if >=150, else gap fill if better
-    gap_by_id = {row["candidate_id"]: row for row in gap_summaries}
-    combined = []
+    gap_by_id: dict[str, Record] = {row["candidate_id"]: row for row in gap_summaries}
+    combined: list[Record] = []
     for row in lc_rows:
         cid = row["candidate_id"]
         pre = int(row.get("pre_day0_sessions") or 0)

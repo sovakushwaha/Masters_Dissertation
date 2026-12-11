@@ -16,6 +16,12 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
+
+# One parsed LiveCharts price row or one membership CSV row: column name -> text.
+Row = dict[str, str]
+# A result or summary record whose values mix types (text, counts, flags, page lists).
+Record = dict[str, Any]
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMBERSHIP = ROOT / "04_Clean_Data" / "Market_Data" / "pilot_01_membership.csv"
@@ -124,9 +130,9 @@ def parse_number(value: str) -> str:
     return text
 
 
-def parse_rows(html: str, source_url: str, candidate_id: str) -> list[dict]:
-    rows = []
-    for date_text, open_, high, low, close, volume in ROW_RE.findall(html):
+def parse_rows(html: str, source_url: str, candidate_id: str) -> list[Row]:
+    rows: list[Row] = []
+    for date_text, open_, high, low, close, volume in cast(list[tuple[str, str, str, str, str, str]], ROW_RE.findall(html)):
         day, month, year = date_text.split("/")
         rows.append({
             "Date": f"{year}-{month}-{day}",
@@ -144,8 +150,8 @@ def parse_rows(html: str, source_url: str, candidate_id: str) -> list[dict]:
 
 def next_page(html: str, current_url: str) -> str:
     current_offset = offset_of(current_url)
-    candidates = []
-    for href in MORE_RE.findall(html):
+    candidates: list[tuple[int, str]] = []
+    for href in cast(list[str], MORE_RE.findall(html)):
         absolute = urllib.parse.urljoin(current_url, href)
         new_offset = offset_of(absolute)
         if new_offset > current_offset:
@@ -178,7 +184,7 @@ def lookup_deliveroo(lines: list[str]) -> str:
     if "deliveroo" not in html.lower():
         log(lines, "lookup letter=d does not list Deliveroo")
         return ""
-    for symbol, label in re.findall(r'symbol-([^"\']+)[^>]*>([^<]+)', html):
+    for symbol, label in cast(list[tuple[str, str]], re.findall(r'symbol-([^"\']+)[^>]*>([^<]+)', html)):
         if "deliveroo" in label.lower():
             log(lines, f"lookup found symbol {symbol} label {label.strip()}")
             return historic_url(symbol)
@@ -202,7 +208,7 @@ def save_page(candidate_id: str, index: int, url: str, body: bytes) -> Path:
     return path
 
 
-def download_case(member: dict, lines: list[str]) -> dict:
+def download_case(member: Row, lines: list[str]) -> Record:
     candidate_id = member["candidate_id"]
     tidm = member["historical_tidm"]
     existing = raw_paths(candidate_id)
@@ -298,11 +304,11 @@ def to_float(value: str) -> float | None:
 
 
 def weekday_gaps(dates: list[str]) -> list[str]:
-    gaps = []
+    gaps: list[str] = []
     parsed = [datetime.strptime(value, "%Y-%m-%d").date() for value in dates]
     for earlier, later in zip(parsed, parsed[1:]):
         cursor = earlier + timedelta(days=1)
-        missing = []
+        missing: list[str] = []
         while cursor < later:
             iso = cursor.isoformat()
             if cursor.weekday() < 5 and iso not in UK_HOLIDAYS:
@@ -313,10 +319,10 @@ def weekday_gaps(dates: list[str]) -> list[str]:
     return gaps
 
 
-def qc_rows(rows: list[dict], day0: str) -> dict:
+def qc_rows(rows: list[Row], day0: str) -> Record:
     dates = [row["Date"] for row in rows]
     duplicate_dates = len(dates) - len(set(dates))
-    day0_date = datetime.strptime(day0, "%Y-%m-%d").date()
+    day0_date = datetime.strptime(day0, "%Y-%m-%d").date()  # pyright: ignore[reportUnusedVariable]
 
     def missing(field: str) -> int:
         return sum(row[field] == "" for row in rows)
@@ -326,23 +332,23 @@ def qc_rows(rows: list[dict], day0: str) -> dict:
     high_below_low = 0
     close_above = 0
     close_below = 0
-    jumps = []
-    unit_breaks = []
-    previous_close = None
+    jumps: list[str] = []
+    unit_breaks: list[str] = []
+    previous_close: float | None = None
     previous_date = ""
     for row in rows:
         values = {name: to_float(row[name]) for name in ("Open", "High", "Low", "Close", "Volume")}
         if values["Volume"] == 0:
             zero_volume += 1
         for name in ("Open", "High", "Low", "Close"):
-            if values[name] is not None and values[name] <= 0:
+            if values[name] is not None and cast(float, values[name]) <= 0:
                 nonpositive += 1
         if values["High"] is not None and values["Low"] is not None and values["High"] < values["Low"]:
             high_below_low += 1
         if None not in (values["Close"], values["High"], values["Low"]):
-            if values["Close"] > values["High"]:
+            if cast(float, values["Close"]) > cast(float, values["High"]):
                 close_above += 1
-            if values["Close"] < values["Low"]:
+            if cast(float, values["Close"]) < cast(float, values["Low"]):
                 close_below += 1
         if previous_close not in (None, 0) and values["Close"] not in (None, 0):
             ratio = values["Close"] / previous_close
@@ -360,7 +366,7 @@ def qc_rows(rows: list[dict], day0: str) -> dict:
     ]
     day0_present = any(row["Date"] == day0 for row in rows)
     gaps = weekday_gaps(dates)
-    issues = []
+    issues: list[str] = []
     if duplicate_dates:
         issues.append(f"duplicate dates {duplicate_dates}")
     if not day0_present:
@@ -419,11 +425,11 @@ def qc_rows(rows: list[dict], day0: str) -> dict:
     }
 
 
-def collapse_duplicates(rows: list[dict]) -> tuple[list[dict], int]:
+def collapse_duplicates(rows: list[Row]) -> tuple[list[Row], int]:
     rows = sorted(rows, key=lambda row: (row["Date"], row["source_url"]))
-    kept = []
+    kept: list[Row] = []
     removed = 0
-    seen: dict[str, dict] = {}
+    seen: dict[str, Row] = {}
     for row in rows:
         previous = seen.get(row["Date"])
         if previous is None:
@@ -440,14 +446,14 @@ def collapse_duplicates(rows: list[dict]) -> tuple[list[dict], int]:
 def main() -> int:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    members = list(csv.DictReader(MEMBERSHIP.open(newline="")))
+    members: list[Row] = list(csv.DictReader(MEMBERSHIP.open(newline="")))
     lines = [
         f"retrieval_date {datetime.now().date().isoformat()}",
         "provider LiveCharts UK public historical pages",
         f"membership {MEMBERSHIP}",
         f"delay_seconds {REQUEST_DELAY_SECONDS}",
     ]
-    summaries = []
+    summaries: list[Record] = []
     for index, member in enumerate(members):
         if index and not raw_paths(member["candidate_id"]):
             time.sleep(REQUEST_DELAY_SECONDS)
@@ -480,12 +486,12 @@ def main() -> int:
                 "pilot_qc_status": status,
             })
             continue
-        combined = []
-        for url, html in result["pages"]:
+        combined: list[Row] = []
+        for url, html in cast(list[tuple[str, str]], result["pages"]):
             combined.extend(parse_rows(html, url, candidate_id))
         combined, removed = collapse_duplicates(combined)
         conflicts = sum(1 for row in combined if row.get("duplicate_conflict") == "YES")
-        processed_rows = []
+        processed_rows: list[Row] = []
         for row in combined:
             processed_rows.append({key: row[key] for key in (
                 "Date", "Open", "High", "Low", "Close", "Volume", "candidate_id", "source", "source_url"

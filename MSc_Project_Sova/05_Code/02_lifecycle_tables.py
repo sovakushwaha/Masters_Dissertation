@@ -7,12 +7,16 @@ Firm-offer dates and result dates are source fields only. They are not the
 dissertation Day 0. Records are not matched to the candidate population.
 """
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import TypedDict
 
 try:
     from openpyxl import load_workbook
@@ -78,7 +82,27 @@ OFFERS_RESOLVED_COLUMNS = [
     "quality_notes",
 ]
 
-TABLE_SPECIFICATIONS = [
+# One extracted row: output column name -> text value, as written to the CSV.
+Record = dict[str, str]
+
+
+class TableSpecification(TypedDict):
+    """Settings for reading one lifecycle worksheet."""
+
+    sheet_name: str
+    id_field: str
+    id_prefix: str
+    output_path: Path
+    columns: list[str]
+    expected_headers: list[str]
+    date_header: str
+    date_label: str
+    raw_date_field: str
+    clean_date_field: str
+    text_fields: dict[str, str]
+
+
+TABLE_SPECIFICATIONS: list[TableSpecification] = [
     {
         "sheet_name": "Firm Offers Announced",
         "id_field": "firm_offer_id",
@@ -129,7 +153,7 @@ TABLE_SPECIFICATIONS = [
 ]
 
 
-def sha256_checksum(file_path):
+def sha256_checksum(file_path: Path) -> str:
     """Return the SHA-256 checksum of a file without changing it."""
     digest = hashlib.sha256()
     with file_path.open("rb") as file_handle:
@@ -138,7 +162,7 @@ def sha256_checksum(file_path):
     return digest.hexdigest()
 
 
-def checksums_for_workbooks():
+def checksums_for_workbooks() -> dict[str, str]:
     """Calculate a checksum for each expected source workbook."""
     return {
         filename: sha256_checksum(RAW_DIRECTORY / filename)
@@ -146,7 +170,7 @@ def checksums_for_workbooks():
     }
 
 
-def blank_cell(value):
+def blank_cell(value: object) -> bool:
     """Return True when a cell has no usable content."""
     if value is None:
         return True
@@ -155,7 +179,7 @@ def blank_cell(value):
     return False
 
 
-def display_source_value(value):
+def display_source_value(value: object) -> str:
     """Return a readable representation of the original cell value."""
     if value is None:
         return ""
@@ -170,14 +194,14 @@ def display_source_value(value):
     return str(value)
 
 
-def text_from_cell(value):
+def text_from_cell(value: object) -> str:
     """Convert a text cell to a string and remove accidental outer whitespace."""
     if value is None:
         return ""
     return str(value).strip()
 
 
-def excel_serial_to_date(value):
+def excel_serial_to_date(value: object) -> date | None:
     """Convert a whole-number Excel serial to a date, or return None."""
     if isinstance(value, bool):
         return None
@@ -195,7 +219,13 @@ def excel_serial_to_date(value):
         return None
 
 
-def classify_source_date(source_value, date_label, source_period, period_start, period_end):
+def classify_source_date(
+    source_value: object,
+    date_label: str,
+    source_period: str,
+    period_start: date,
+    period_end: date,
+) -> tuple[str, str, str, str]:
     """Classify one date cell without changing the workbook."""
     raw_value = display_source_value(source_value)
 
@@ -232,7 +262,9 @@ def classify_source_date(source_value, date_label, source_period, period_start, 
     return "", "REVIEW_REQUIRED", "REVIEW_REQUIRED", note
 
 
-def validate_worksheet_layout(worksheet_rows, expected_headers):
+def validate_worksheet_layout(
+    worksheet_rows: Sequence[Sequence[object]], expected_headers: list[str]
+) -> str:
     """Check that row 2 contains the expected headers in order."""
     if len(worksheet_rows) < HEADER_ROW_NUMBER:
         return "The worksheet has fewer than 2 rows."
@@ -258,7 +290,7 @@ def validate_worksheet_layout(worksheet_rows, expected_headers):
     return ""
 
 
-def read_worksheet_rows(workbook_path, sheet_name):
+def read_worksheet_rows(workbook_path: Path, sheet_name: str) -> list[tuple[object, ...]]:
     """Open one workbook read-only and return the rows for one worksheet."""
     workbook = load_workbook(workbook_path, read_only=True, data_only=True)
     try:
@@ -273,7 +305,7 @@ def read_worksheet_rows(workbook_path, sheet_name):
         workbook.close()
 
 
-def extract_table(table_specification):
+def extract_table(table_specification: TableSpecification) -> list[Record]:
     """Read one lifecycle table from all six workbooks."""
     sheet_name = table_specification["sheet_name"]
     expected_headers = table_specification["expected_headers"]
@@ -281,7 +313,7 @@ def extract_table(table_specification):
         header: position for position, header in enumerate(expected_headers)
     }
     date_position = header_positions[table_specification["date_header"]]
-    records = []
+    records: list[Record] = []
 
     for filename, source_period, period_start, period_end in SOURCE_WORKBOOKS:
         workbook_path = RAW_DIRECTORY / filename
@@ -299,11 +331,11 @@ def extract_table(table_specification):
             if all(blank_cell(cell) for cell in cells):
                 continue
 
-            record = {
+            record: Record = {
                 "source_period": source_period,
                 "source_filename": filename,
                 "source_sheet": sheet_name,
-                "source_excel_row": row_index,
+                "source_excel_row": str(row_index),
             }
             for header, output_field in table_specification["text_fields"].items():
                 record[output_field] = text_from_cell(cells[header_positions[header]])
@@ -315,7 +347,7 @@ def extract_table(table_specification):
                 period_start,
                 period_end,
             )
-            notes = []
+            notes: list[str] = []
             if record["offeree"] == "":
                 record_status = "REVIEW_REQUIRED"
                 notes.append("Offeree name is missing.")
@@ -339,9 +371,9 @@ def extract_table(table_specification):
     return records
 
 
-def validate_records(records, table_specification):
+def validate_records(records: list[Record], table_specification: TableSpecification) -> list[str]:
     """Check identifiers, traceability, blank rows, and date format."""
-    errors = []
+    errors: list[str] = []
     id_field = table_specification["id_field"]
     clean_date_field = table_specification["clean_date_field"]
     record_ids = [record[id_field] for record in records]
@@ -380,7 +412,7 @@ def validate_records(records, table_specification):
     return errors
 
 
-def repeated_offeree_names(records):
+def repeated_offeree_names(records: list[Record]) -> list[tuple[str, int]]:
     """Count Offeree names that appear more than once. Names are retained."""
     counts = Counter(record["offeree"] for record in records)
     return sorted(
@@ -389,12 +421,12 @@ def repeated_offeree_names(records):
     )
 
 
-def normalised_offeree_name(offeree_name):
+def normalised_offeree_name(offeree_name: str) -> str:
     """Prepare an Offeree name for the descriptive cross-table count."""
     return offeree_name.strip().casefold()
 
 
-def write_csv(records, table_specification):
+def write_csv(records: list[Record], table_specification: TableSpecification) -> None:
     """Write one processed lifecycle table."""
     OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
     with table_specification["output_path"].open("w", newline="", encoding="utf-8") as csv_file:
@@ -404,7 +436,7 @@ def write_csv(records, table_specification):
             writer.writerow(record)
 
 
-def markdown_table(headers, rows):
+def markdown_table(headers: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
     """Build a simple Markdown table."""
     header_line = "| " + " | ".join(headers) + " |"
     separator_line = "| " + " | ".join("---" for _ in headers) + " |"
@@ -412,27 +444,27 @@ def markdown_table(headers, rows):
     return "\n".join([header_line, separator_line, *body])
 
 
-def period_count_table(records):
+def period_count_table(records: list[Record]) -> str:
     """Count records in workbook order."""
     counts = Counter(record["source_period"] for record in records)
-    rows = [
+    rows: list[list[object]] = [
         [source_period, counts[source_period]]
         for _filename, source_period, _start, _end in SOURCE_WORKBOOKS
     ]
     return markdown_table(["Annual period", "Records"], rows)
 
 
-def value_count_table(records, field_name, heading):
+def value_count_table(records: list[Record], field_name: str, heading: str) -> str:
     """Count one categorical field without filtering the values."""
     counts = Counter(record[field_name] if record[field_name] else "(blank)" for record in records)
-    rows = [
+    rows: list[list[object]] = [
         [value, count]
         for value, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     ]
     return markdown_table([heading, "Records"], rows)
 
 
-def review_section(records, id_field):
+def review_section(records: list[Record], id_field: str) -> tuple[str, int]:
     """List records that need review. Do not remove them."""
     review_records = [
         record for record in records
@@ -442,7 +474,7 @@ def review_section(records, id_field):
     if not review_records:
         return "No REVIEW_REQUIRED records were found.", 0
 
-    rows = [
+    rows: list[list[object]] = [
         [
             record[id_field],
             record["offeree"],
@@ -459,7 +491,7 @@ def review_section(records, id_field):
     return table, len(review_records)
 
 
-def repeated_names_section(records):
+def repeated_names_section(records: list[Record]) -> tuple[int, str]:
     """Describe repeated Offeree names without deleting them."""
     repeated_names = repeated_offeree_names(records)
     unique_name_count = len({record["offeree"] for record in records})
@@ -478,7 +510,12 @@ def repeated_names_section(records):
     return unique_name_count, text
 
 
-def write_summary(firm_offers, offers_resolved, checksum_before, checksum_after):
+def write_summary(
+    firm_offers: list[Record],
+    offers_resolved: list[Record],
+    checksum_before: dict[str, str],
+    checksum_after: dict[str, str],
+) -> None:
     """Write the lifecycle extraction summary from the records just created."""
     checksums_match = checksum_before == checksum_after
     firm_review_text, firm_review_count = review_section(firm_offers, "firm_offer_id")
@@ -500,11 +537,11 @@ def write_summary(firm_offers, offers_resolved, checksum_before, checksum_after)
     names_only_in_firm_offers = firm_names - resolved_names
     names_only_in_resolutions = resolved_names - firm_names
 
-    checksum_rows = [
+    checksum_rows: list[list[object]] = [
         [filename, checksum_before[filename], checksum_after[filename], "Matched"]
         for filename, _period, _start, _end in SOURCE_WORKBOOKS
     ]
-    source_file_lines = []
+    source_file_lines: list[str] = []
     for filename, source_period, _start, _end in SOURCE_WORKBOOKS:
         line = f"- {source_period}: `{filename}`"
         if filename == "Website-Statistics-24-25.A.xlsx":
@@ -588,7 +625,7 @@ The next stage will compare the 477 Offer Periods Commencing candidates against 
     OUTPUT_SUMMARY.write_text(summary, encoding="utf-8")
 
 
-def confirm_source_files_exist():
+def confirm_source_files_exist() -> None:
     """Stop before reading if any expected workbook is absent."""
     missing_files = [
         filename
@@ -599,12 +636,12 @@ def confirm_source_files_exist():
         raise RuntimeError(f"Missing source workbooks: {missing_files}")
 
 
-def main():
+def main() -> None:
     """Extract both lifecycle tables only when the raw workbooks remain unchanged."""
     confirm_source_files_exist()
     checksum_before = checksums_for_workbooks()
 
-    extracted_tables = []
+    extracted_tables: list[tuple[TableSpecification, list[Record]]] = []
     for table_specification in TABLE_SPECIFICATIONS:
         records = extract_table(table_specification)
         extracted_tables.append((table_specification, records))
@@ -619,7 +656,7 @@ def main():
                 print(f"  after  {checksum_after[filename]}")
         sys.exit(1)
 
-    validation_errors = []
+    validation_errors: list[str] = []
     for table_specification, records in extracted_tables:
         validation_errors.extend(validate_records(records, table_specification))
     if validation_errors:

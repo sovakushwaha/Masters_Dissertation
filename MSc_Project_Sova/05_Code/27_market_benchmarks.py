@@ -9,15 +9,14 @@ index days are recorded; prices are not invented.
 
 from __future__ import annotations
 
-import csv
 import re
 from collections import Counter
-from datetime import date
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
-import yfinance as yf
+import yfinance as yf  # pyright: ignore[reportMissingTypeStubs]
 
 from benchmark_utils import (
     BENCHMARK_DIR,
@@ -40,15 +39,16 @@ TASK41_TRANSCRIPT = (
 DOWNLOAD_START = "2020-09-01"
 DOWNLOAD_END = "2026-03-10"
 
-
+# --------------dowloading and saving the FTSE All-Share and AIM All-Share closes----------------
 def download_index(ticker: str, path: Path) -> pd.DataFrame:
-    raw = yf.download(
+    # yfinance types the result as DataFrame | None; it is a DataFrame here.
+    raw = cast(pd.DataFrame, yf.download(  # pyright: ignore[reportUnknownMemberType]
         ticker,
         start=DOWNLOAD_START,
         end=DOWNLOAD_END,
         progress=False,
         auto_adjust=False,
-    )
+    ))
     if isinstance(raw.columns, pd.MultiIndex):
         raw.columns = raw.columns.get_level_values(0)
     if raw.empty:
@@ -123,9 +123,9 @@ def build_listing_register(task41: dict[tuple[str, str], str]) -> pd.DataFrame:
     modelled = manifest[manifest["price_model_included"] == "YES"].copy()
     if len(modelled) != 177:
         raise SystemExit(f"Expected 177 modelled events, found {len(modelled)}.")
-    rows = []
+    rows: list[dict[str, object]] = []
     for item in modelled.itertuples(index=False):
-        explicit = segment_from_manifest_market(item.market)
+        explicit = segment_from_manifest_market(cast(str, item.market))
         source = "MANIFEST_EXPLICIT"
         segment = explicit
         if segment is None:
@@ -167,11 +167,11 @@ def write_coverage_qc(listing: pd.DataFrame) -> pd.DataFrame:
         "^FTAS": index_return_map(load_index_close_map(FTAS_PATH)),
         "^FTAI": index_return_map(load_index_close_map(FTAI_PATH)),
     }
-    rows = []
+    rows: list[dict[str, object]] = []
     for item in listing.itertuples(index=False):
         part = features[features["candidate_id"] == item.candidate_id]
-        index_returns = returns[item.benchmark_ticker]
-        missing_dates = []
+        index_returns = returns[cast(str, item.benchmark_ticker)]
+        missing_dates: list[str] = []
         for row in part.itertuples(index=False):
             if row.period == "LAG_CLOSE":
                 continue

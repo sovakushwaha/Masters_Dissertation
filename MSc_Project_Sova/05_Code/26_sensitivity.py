@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,6 +26,12 @@ from benchmark_utils import (  # noqa: E402
     load_benchmark_returns,
     load_listing_segments,
 )
+
+# One fit result: status text plus counts, scores and date lists.
+Record = dict[str, Any]
+# One summary row: text labels plus integer counts.
+SummaryRow = dict[str, str | int]
+
 MANIFEST = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_input_manifest.csv"
 FEATURES = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_daily_features.csv"
 SUMMARY = ROOT / "06_Results" / "Exploratory_Model_01" / "isolation_forest_event_summary.csv"
@@ -54,14 +61,14 @@ SCENARIOS = (
 )
 
 
-def load_control_module():
+def load_control_module() -> Any:
     spec = importlib.util.spec_from_file_location("provisional_controls", CONTROL_SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = importlib.util.module_from_spec(spec)  # pyright: ignore[reportArgumentType]
+    spec.loader.exec_module(module)  # pyright: ignore[reportOptionalMemberAccess]
     return module
 
 
-def fit_price_volume(frame: pd.DataFrame, training_sessions: int, contamination: float) -> dict:
+def fit_price_volume(frame: pd.DataFrame, training_sessions: int, contamination: float) -> Record:
     training = frame.loc[frame["period"] == "TRAINING"].sort_values("relative_session")
     evaluation = frame.loc[frame["period"] == "EVENT"].sort_values("relative_session")
     if len(training) != 120 or len(evaluation) != 10:
@@ -109,20 +116,20 @@ def fit_price_volume(frame: pd.DataFrame, training_sessions: int, contamination:
 
 
 def takeover_frames(features: pd.DataFrame, modelled: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    frames = {}
+    frames: dict[str, pd.DataFrame] = {}
     for candidate_id in modelled["candidate_id"]:
-        frame = features.loc[features["candidate_id"] == candidate_id].copy()
+        frame = cast(pd.DataFrame, features.loc[features["candidate_id"] == candidate_id]).copy()
         frame["relative_session"] = frame["relative_session"].astype(int)
         frames[candidate_id] = frame
     return frames
 
 
-def control_frames(module, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFrame, str]]:
+def control_frames(module: Any, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFrame, str]]:
     calendar = module.london_calendar(module.date(2015, 1, 1), module.date(2026, 12, 31))
     index_of = {item: position for position, item in enumerate(calendar)}
     listing = load_listing_segments()
     benchmark_returns = load_benchmark_returns()
-    built = {}
+    built: dict[str, tuple[pd.DataFrame, str]] = {}
     for row in windows.to_dict("records"):
         candidate_id = row["candidate_id"]
         anchor = module.parse_iso(row["control_anchor"])
@@ -145,7 +152,7 @@ def control_frames(module, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFram
             (module.LAG_POSITION + offset, item_day, usable[item_day])
             for offset, item_day in enumerate(window_days)
         ]
-        frame = module.build_frame(candidate_id, row["company"], day0, anchor, selected)
+        frame: pd.DataFrame = module.build_frame(candidate_id, row["company"], day0, anchor, selected)
         if candidate_id not in listing:
             built[candidate_id] = (frame, "LISTING_SEGMENT_MISSING")
             continue
@@ -154,7 +161,7 @@ def control_frames(module, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFram
             listing[candidate_id]["benchmark_ticker"],
             benchmark_returns,
         )
-        problem = module.volume_problem(frame)
+        problem: str = module.volume_problem(frame)
         if problem:
             built[candidate_id] = (frame, problem)
             continue
@@ -162,13 +169,13 @@ def control_frames(module, windows: pd.DataFrame) -> dict[str, tuple[pd.DataFram
     return built
 
 
-def run_population(frames: dict[str, pd.DataFrame], meta: pd.DataFrame, population: str) -> list[dict]:
-    rows = []
+def run_population(frames: dict[str, pd.DataFrame], meta: pd.DataFrame, population: str) -> list[Record]:
+    rows: list[Record] = []
     for scenario in SCENARIOS:
         for item in meta.to_dict("records"):
             candidate_id = item["candidate_id"]
             frame = frames[candidate_id]
-            fitted = fit_price_volume(frame, scenario["training_sessions"], scenario["contamination"])
+            fitted = fit_price_volume(frame, cast(int, scenario["training_sessions"]), cast(float, scenario["contamination"]))
             rows.append({
                 "population": population,
                 "scenario": scenario["scenario"],
@@ -242,14 +249,14 @@ def pair_counts(takeover: pd.Series, earlier: pd.Series) -> dict[str, int]:
 
 def verify_takeover_baseline(frames: dict[str, pd.DataFrame], saved: pd.DataFrame) -> None:
     saved_pv = saved[saved["model_variant"] == "PRICE_AND_VOLUME_PROXY"].set_index("candidate_id")
-    mismatches = []
+    mismatches: list[str] = []
     for candidate_id, frame in frames.items():
         fitted = fit_price_volume(frame, 120, 0.05)
         if candidate_id not in saved_pv.index:
             if fitted["status"] == "FITTED":
                 mismatches.append(candidate_id + ":unexpected_fit")
             continue
-        original = saved_pv.loc[candidate_id]
+        original = cast("pd.Series[str]", saved_pv.loc[candidate_id])
         if fitted["status"] != "FITTED":
             mismatches.append(candidate_id + ":" + fitted["skip_reason"])
             continue
@@ -264,19 +271,19 @@ def verify_takeover_baseline(frames: dict[str, pd.DataFrame], saved: pd.DataFram
 def verify_control_baseline(frames: dict[str, tuple[pd.DataFrame, str]], saved: pd.DataFrame, saved_days: pd.DataFrame) -> None:
     saved = saved.set_index("candidate_id")
     day_flags = saved_days[saved_days["model_variant"] == "PRICE_AND_VOLUME_PROXY"]
-    mismatches = []
+    mismatches: list[str] = []
     for candidate_id, (frame, problem) in frames.items():
         if problem:
             mismatches.append(candidate_id + ":" + problem)
             continue
         fitted = fit_price_volume(frame, 120, 0.05)
-        original = saved.loc[candidate_id]
+        original = cast("pd.Series[str]", saved.loc[candidate_id])
         original_days = day_flags.loc[day_flags["candidate_id"] == candidate_id].copy()
         original_days["relative_session_number"] = pd.to_numeric(original_days["relative_session"])
         original_days = original_days.sort_values("relative_session_number")
-        same_dates = list(original_days["trading_date"].astype(str).str.slice(0, 10)) == fitted.get("evaluation_dates", [])
-        same_flag = fitted.get("any_flag") == original["price_volume_any_flag"]
-        same_count = fitted.get("n_flagged_sessions") == int(original["price_volume_n_flagged_sessions"])
+        same_dates: bool = list(original_days["trading_date"].astype(str).str.slice(0, 10)) == fitted.get("evaluation_dates", [])
+        same_flag: bool = fitted.get("any_flag") == original["price_volume_any_flag"]
+        same_count: bool = fitted.get("n_flagged_sessions") == int(original["price_volume_n_flagged_sessions"])
         if not same_dates or not same_flag or not same_count:
             mismatches.append(candidate_id)
     if mismatches:
@@ -284,7 +291,7 @@ def verify_control_baseline(frames: dict[str, tuple[pd.DataFrame, str]], saved: 
 
 
 def summarise(results: pd.DataFrame) -> pd.DataFrame:
-    rows = []
+    rows: list[SummaryRow] = []
     for population in ("TAKEOVER_177", "TAKEOVER_157", "EARLIER_157"):
         block = results[results["population"] == population]
         baseline = block[block["scenario"] == "BASELINE"].set_index("candidate_id")
@@ -312,7 +319,7 @@ def summarise(results: pd.DataFrame) -> pd.DataFrame:
         common = left.index.intersection(right.index)
         usable = [
             item for item in common
-            if left.loc[item, "status"] == "FITTED" and right.loc[item, "status"] == "FITTED"
+            if cast(str, left.loc[item, "status"]) == "FITTED" and cast(str, right.loc[item, "status"]) == "FITTED"
         ]
         counts = pair_counts(left.loc[usable, "any_flag"], right.loc[usable, "any_flag"])
         rows.append({
@@ -345,9 +352,9 @@ def write_figure(summary: pd.DataFrame) -> None:
     keys = ["BASELINE", "TRAINING_100", "CONTAMINATION_0_10"]
     takeover_177 = summary[(summary["row_type"] == "POPULATION") & (summary["population"] == "TAKEOVER_177")].set_index("scenario")
     paired = summary[summary["row_type"] == "PAIRED_157"].set_index("scenario")
-    figure, axes = plt.subplots(1, 2, figsize=(11.2, 5.6))
+    figure, axes = plt.subplots(1, 2, figsize=(11.2, 5.6))  # pyright: ignore[reportUnknownMemberType]
     positions = np.arange(len(keys))
-    left = [int(takeover_177.loc[key, "n_events_flagged"]) for key in keys]
+    left = [int(cast(int, takeover_177.loc[key, "n_events_flagged"])) for key in keys]
     bars = axes[0].bar(positions, left, color="#08306b", width=0.62)
     axes[0].set_xticks(positions)
     axes[0].set_xticklabels(labels)
@@ -358,8 +365,8 @@ def write_figure(summary: pd.DataFrame) -> None:
         axes[0].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 2, str(value), ha="center", va="bottom", fontsize=9)
 
     width = 0.36
-    takeover_157 = [int(paired.loc[key, "takeover_flagged"]) for key in keys]
-    earlier_157 = [int(paired.loc[key, "earlier_flagged"]) for key in keys]
+    takeover_157 = [int(cast(int, paired.loc[key, "takeover_flagged"])) for key in keys]
+    earlier_157 = [int(cast(int, paired.loc[key, "earlier_flagged"])) for key in keys]
     first = axes[1].bar(positions - width / 2, takeover_157, width, color="#08306b", label="Takeover window")
     second = axes[1].bar(positions + width / 2, earlier_157, width, color="#a50f15", label="Earlier window")
     axes[1].set_xticks(positions)
@@ -371,8 +378,8 @@ def write_figure(summary: pd.DataFrame) -> None:
     for series in (first, second):
         for bar in series:
             axes[1].text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 2, str(int(bar.get_height())), ha="center", va="bottom", fontsize=8)
-    figure.suptitle("Exploratory Isolation Forest sensitivity", fontsize=13)
-    figure.text(
+    figure.suptitle("Exploratory Isolation Forest sensitivity", fontsize=13)  # pyright: ignore[reportUnknownMemberType]
+    figure.text(  # pyright: ignore[reportUnknownMemberType]
         0.01,
         0.01,
         "Price-and-volume Isolation Forest only. A higher contamination setting changes the flag threshold.\n"
@@ -381,8 +388,8 @@ def write_figure(summary: pd.DataFrame) -> None:
         fontsize=8,
     )
     figure.tight_layout(rect=(0, 0.10, 1, 0.94))
-    figure.savefig(FIGURES / "figure_01_sensitivity_comparison.png", dpi=150)
-    plt.close(figure)
+    figure.savefig(FIGURES / "figure_01_sensitivity_comparison.png", dpi=150)  # pyright: ignore[reportArgumentType, reportUnknownMemberType]
+    plt.close(figure)  # pyright: ignore[reportUnknownMemberType]
 
 
 def sentence_for_change(summary: pd.DataFrame, population: str, scenario: str) -> str:
@@ -510,7 +517,7 @@ def main() -> None:
         ].copy(),
     )
 
-    control_ready = {}
+    control_ready: dict[str, pd.DataFrame] = {}
     for candidate_id, (frame, problem) in rebuilt.items():
         if problem:
             continue

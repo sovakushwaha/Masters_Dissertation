@@ -1,11 +1,15 @@
 
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import TypedDict
 
 try:
     from openpyxl import load_workbook
@@ -54,7 +58,25 @@ CSV_COLUMNS = [
 ]
 
 
-def sha256_checksum(file_path):
+class Candidate(TypedDict):
+    """One extracted record. Keys match CSV_COLUMNS."""
+
+    candidate_id: str
+    source_period: str
+    source_filename: str
+    source_sheet: str
+    source_excel_row: int
+    offeree: str
+    isin: str
+    offer_period_start_raw: str
+    offer_period_start_clean: str
+    commencement_type: str
+    date_quality_status: str
+    record_quality_status: str
+    quality_notes: str
+
+
+def sha256_checksum(file_path: Path) -> str:
     """Return the SHA-256 checksum of a file without changing it."""
     digest = hashlib.sha256()
     with file_path.open("rb") as file_handle:
@@ -63,7 +85,7 @@ def sha256_checksum(file_path):
     return digest.hexdigest()
 
 
-def checksums_for_workbooks():
+def checksums_for_workbooks() -> dict[str, str]:
     """Calculate a checksum for each expected source workbook."""
     return {
         filename: sha256_checksum(RAW_DIRECTORY / filename)
@@ -71,7 +93,7 @@ def checksums_for_workbooks():
     }
 
 
-def blank_cell(value):
+def blank_cell(value: object) -> bool:
     """Return True when a cell has no usable content."""
     if value is None:
         return True
@@ -80,7 +102,7 @@ def blank_cell(value):
     return False
 
 
-def display_source_value(value):
+def display_source_value(value: object) -> str:
     """Return a readable representation of the original cell value."""
     if value is None:
         return ""
@@ -95,7 +117,7 @@ def display_source_value(value):
     return str(value)
 
 
-def text_from_cell(value, trim_whitespace):
+def text_from_cell(value: object, trim_whitespace: bool) -> str:
     """Convert a text cell to a string. ISIN values are not trimmed."""
     if value is None:
         return ""
@@ -105,7 +127,7 @@ def text_from_cell(value, trim_whitespace):
     return text
 
 
-def excel_serial_to_date(value):
+def excel_serial_to_date(value: object) -> date | None:
     """Convert a whole-number Excel serial to a date, or return None."""
     if isinstance(value, bool):
         return None
@@ -123,10 +145,12 @@ def excel_serial_to_date(value):
         return None
 
 
-def classify_offer_period_start(source_value, source_period, period_start, period_end):
+def classify_offer_period_start(
+    source_value: object, source_period: str, period_start: date, period_end: date
+) -> tuple[str, str, str, str]:
     """Classify one Offer Period Start cell without changing the workbook."""
     raw_value = display_source_value(source_value)
-    notes = []
+    notes: list[str] = []
 
     if blank_cell(source_value):
         return "", "MISSING", "REVIEW_REQUIRED", "Offer Period Start is missing."
@@ -163,7 +187,7 @@ def classify_offer_period_start(source_value, source_period, period_start, perio
     return "", "REVIEW_REQUIRED", "REVIEW_REQUIRED", " ".join(notes)
 
 
-def validate_workbook_layout(worksheet_rows):
+def validate_workbook_layout(worksheet_rows: Sequence[Sequence[object]]) -> str:
     """Check that row 2 contains the expected Offer Periods headers."""
     if len(worksheet_rows) < HEADER_ROW_NUMBER:
         return "The worksheet has fewer than 2 rows."
@@ -189,7 +213,7 @@ def validate_workbook_layout(worksheet_rows):
     return ""
 
 
-def extract_candidates():
+def extract_candidates() -> list[Candidate]:
     """Read every non-blank Offer Periods Commencing record."""
     missing_files = [
         filename
@@ -199,7 +223,7 @@ def extract_candidates():
     if missing_files:
         raise RuntimeError(f"Missing source workbooks: {missing_files}")
 
-    candidates = []
+    candidates: list[Candidate] = []
     for filename, source_period, period_start, period_end in SOURCE_WORKBOOKS:
         workbook_path = RAW_DIRECTORY / filename
         workbook = load_workbook(workbook_path, read_only=True, data_only=True)
@@ -235,7 +259,7 @@ def extract_candidates():
                 date_cell, source_period, period_start, period_end
             )
 
-            notes = []
+            notes: list[str] = []
             if offeree == "":
                 record_status = "REVIEW_REQUIRED"
                 notes.append("Offeree name is missing.")
@@ -243,6 +267,7 @@ def extract_candidates():
                 notes.append(quality_note)
 
             candidates.append({
+                "candidate_id": f"CAND{len(candidates) + 1:04d}",
                 "source_period": source_period,
                 "source_filename": filename,
                 "source_sheet": SHEET_NAME,
@@ -257,14 +282,12 @@ def extract_candidates():
                 "quality_notes": " ".join(notes),
             })
 
-    for sequence_number, candidate in enumerate(candidates, start=1):
-        candidate["candidate_id"] = f"CAND{sequence_number:04d}"
     return candidates
 
 
-def validate_candidates(candidates):
+def validate_candidates(candidates: list[Candidate]) -> list[str]:
     """Check identifiers, traceability, blank rows, and date format."""
-    errors = []
+    errors: list[str] = []
     candidate_ids = [candidate["candidate_id"] for candidate in candidates]
     if len(candidate_ids) != len(set(candidate_ids)):
         errors.append("Candidate IDs are not unique.")
@@ -302,9 +325,11 @@ def validate_candidates(candidates):
     return errors
 
 
-def exact_source_duplicates(candidates):
+def exact_source_duplicates(
+    candidates: list[Candidate],
+) -> dict[tuple[str, str, str, str], list[str]]:
     """Find repeated source-content rows without deleting them."""
-    grouped_rows = {}
+    grouped_rows: dict[tuple[str, str, str, str], list[str]] = {}
     for candidate in candidates:
         content_key = (
             candidate["offeree"],
@@ -320,7 +345,7 @@ def exact_source_duplicates(candidates):
     }
 
 
-def repeated_offeree_names(candidates):
+def repeated_offeree_names(candidates: list[Candidate]) -> list[tuple[str, int]]:
     """Count Offeree names that appear more than once. Names are retained."""
     counts = Counter(candidate["offeree"] for candidate in candidates)
     return sorted(
@@ -329,7 +354,7 @@ def repeated_offeree_names(candidates):
     )
 
 
-def write_csv(candidates):
+def write_csv(candidates: list[Candidate]) -> None:
     """Write the processed candidate population."""
     OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
     with OUTPUT_CSV.open("w", newline="", encoding="utf-8") as csv_file:
@@ -339,7 +364,7 @@ def write_csv(candidates):
             writer.writerow(candidate)
 
 
-def markdown_table(headers, rows):
+def markdown_table(headers: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
     """Build a simple Markdown table."""
     header_line = "| " + " | ".join(headers) + " |"
     separator_line = "| " + " | ".join("---" for _ in headers) + " |"
@@ -347,7 +372,11 @@ def markdown_table(headers, rows):
     return "\n".join([header_line, separator_line, *body])
 
 
-def write_summary(candidates, checksum_before, checksum_after):
+def write_summary(
+    candidates: list[Candidate],
+    checksum_before: dict[str, str],
+    checksum_after: dict[str, str],
+) -> None:
     """Write the extraction summary from the records just created."""
     period_counts = Counter(candidate["source_period"] for candidate in candidates)
     commencement_counts = Counter(
@@ -364,24 +393,24 @@ def write_summary(candidates, checksum_before, checksum_after):
     repeated_names = repeated_offeree_names(candidates)
     checksums_match = checksum_before == checksum_after
 
-    period_rows = [
+    period_rows: list[list[object]] = [
         [source_period, period_counts[source_period]]
         for _filename, source_period, _start, _end in SOURCE_WORKBOOKS
     ]
-    commencement_rows = [
+    commencement_rows: list[list[object]] = [
         [commencement_type, count]
         for commencement_type, count in sorted(
             commencement_counts.items(),
             key=lambda item: (-item[1], item[0]),
         )
     ]
-    checksum_rows = [
+    checksum_rows: list[list[object]] = [
         [filename, checksum_before[filename], checksum_after[filename], "Matched"]
         for filename, _period, _start, _end in SOURCE_WORKBOOKS
     ]
 
     if content_duplicates:
-        duplicate_lines = []
+        duplicate_lines: list[str] = []
         for (offeree, isin, raw_date, commencement_type), candidate_ids in content_duplicates.items():
             duplicate_lines.append(
                 f"- {offeree} | ISIN {isin} | {raw_date} | {commencement_type}: "
@@ -392,7 +421,7 @@ def write_summary(candidates, checksum_before, checksum_after):
         duplicate_text = "No exact duplicate source rows were found."
 
     if repeated_names:
-        repeated_rows = [[name, count] for name, count in repeated_names]
+        repeated_rows: list[list[object]] = [[name, count] for name, count in repeated_names]
         repeated_text = (
             f"{len(repeated_names)} Offeree names appear more than once. "
             "Repeated names were retained.\n\n"
@@ -402,7 +431,7 @@ def write_summary(candidates, checksum_before, checksum_after):
         repeated_text = "No Offeree name appears more than once."
 
     if review_records:
-        review_rows = [
+        review_rows: list[list[object]] = [
             [
                 candidate["candidate_id"],
                 candidate["offeree"],
@@ -419,7 +448,7 @@ def write_summary(candidates, checksum_before, checksum_after):
     else:
         review_text = "No REVIEW_REQUIRED records were found."
 
-    source_file_lines = []
+    source_file_lines: list[str] = []
     for filename, source_period, _start, _end in SOURCE_WORKBOOKS:
         line = f"- {source_period}: `{filename}`"
         if filename == "Website-Statistics-24-25.A.xlsx":
@@ -500,7 +529,7 @@ The next stage will inspect the candidate population and determine how the comme
     OUTPUT_SUMMARY.write_text(summary, encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Extract candidates only when the raw workbooks remain unchanged."""
     checksum_before = checksums_for_workbooks()
     candidates = extract_candidates()

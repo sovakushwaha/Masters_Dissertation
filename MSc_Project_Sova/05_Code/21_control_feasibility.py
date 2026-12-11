@@ -10,6 +10,12 @@ from __future__ import annotations
 import csv
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import cast
+
+# One CSV row as read by csv.DictReader.
+Row = dict[str, str]
+# One output row: text fields plus integer window counts.
+OutputRow = dict[str, str | int]
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "06_Results" / "Exploratory_Model_01" / "exploratory_input_manifest.csv"
@@ -54,7 +60,7 @@ UK_HOLIDAYS = {
 }
 
 
-def read_dicts(path: Path) -> list[dict]:
+def read_dicts(path: Path) -> list[Row]:
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -83,32 +89,32 @@ def is_london_session(day: date) -> bool:
     return day.weekday() < 5 and day.isoformat() not in UK_HOLIDAYS
 
 
-def ohlc_ok(row: dict) -> bool:
+def ohlc_ok(row: Row) -> bool:
     high = to_float(row.get("High", ""))
     low = to_float(row.get("Low", ""))
     open_ = to_float(row.get("Open", ""))
     close = to_float(row.get("Close", ""))
-    if None in (high, low, open_, close) or min(high, low, open_, close) <= 0:
+    if None in (high, low, open_, close) or min(cast(float, high), cast(float, low), cast(float, open_), cast(float, close)) <= 0:
         return False
-    if high + OHLC_TOLERANCE < low:
+    if cast(float, high) + OHLC_TOLERANCE < cast(float, low):
         return False
-    return all(low - OHLC_TOLERANCE <= probe <= high + OHLC_TOLERANCE for probe in (open_, close))
+    return all(cast(float, low) - OHLC_TOLERANCE <= probe <= cast(float, high) + OHLC_TOLERANCE for probe in cast(tuple[float, float], (open_, close)))
 
 
-def volume_ok(row: dict) -> bool:
+def volume_ok(row: Row) -> bool:
     volume = to_float(row.get("Volume", ""))
     return volume is not None and volume > 0
 
 
-def load_prices(path: Path) -> dict[date, dict]:
-    grouped: dict[date, list[dict]] = {}
+def load_prices(path: Path) -> dict[date, Row]:
+    grouped: dict[date, list[Row]] = {}
     with path.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             item_day = parse_iso(row.get("Date", ""))
             if item_day is None:
                 continue
             grouped.setdefault(item_day, []).append(row)
-    cleaned = {}
+    cleaned: dict[date, Row] = {}
     for item_day, rows in grouped.items():
         if len(rows) > 1:
             signatures = {
@@ -122,7 +128,7 @@ def load_prices(path: Path) -> dict[date, dict]:
 
 
 def london_calendar(start: date, end: date) -> list[date]:
-    days = []
+    days: list[date] = []
     cursor = start
     while cursor <= end:
         if is_london_session(cursor):
@@ -138,8 +144,8 @@ def main() -> int:
         raise SystemExit(f"Expected 177 unique modelled events, found {len(manifest)}.")
     quality = {row["candidate_id"]: row for row in read_dicts(QUALITY)}
     register = read_dicts(REGISTER)
-    by_isin: dict[str, list[dict]] = {}
-    by_ticker: dict[str, list[dict]] = {}
+    by_isin: dict[str, list[Row]] = {}
+    by_ticker: dict[str, list[Row]] = {}
     for row in register:
         isin = (row.get("isin") or "").strip().upper()
         if isin:
@@ -149,16 +155,16 @@ def main() -> int:
             by_ticker.setdefault(ticker, []).append(row)
 
     calendar = london_calendar(date(2015, 1, 1), date(2026, 12, 31))
-    index_of = {item: position for position, item in enumerate(calendar)}
-    rows_out = []
+    index_of: dict[date | None, int] = {item: position for position, item in enumerate(calendar)}
+    rows_out: list[OutputRow] = []
 
     for event in manifest:
         candidate_id = event["candidate_id"]
         day0 = parse_iso(event["verified_day0"])
         source = quality.get(candidate_id, {}).get("processed_source_path", "")
         path = ROOT / source if source else None
-        prices = load_prices(path) if path and path.exists() else {}
-        usable = {item: row for item, row in prices.items() if item < day0 and ohlc_ok(row)}
+        prices: dict[date, Row] = load_prices(path) if path and path.exists() else {}
+        usable = {item: row for item, row in prices.items() if item < day0 and ohlc_ok(row)}  # pyright: ignore[reportOperatorIssue]
         usable_dates = sorted(usable)
         day0_index = index_of.get(day0)
         reason = ""
@@ -168,7 +174,7 @@ def main() -> int:
             reason = "No usable pre-Day-0 price session is in the saved file."
 
         # prefix[k] counts usable sessions among the first k London sessions.
-        prefix = [0]
+        prefix: list[int] = [0]
         for item in calendar:
             prefix.append(prefix[-1] + (1 if item in usable else 0))
 
@@ -182,8 +188,8 @@ def main() -> int:
                     return True
             return False
 
-        valid_indexes = []
-        volume_indexes = []
+        valid_indexes: list[int] = []
+        volume_indexes: list[int] = []
         if day0_index is not None:
             for anchor_index in range(PRIOR_SESSIONS, day0_index):
                 start = anchor_index - PRIOR_SESSIONS
@@ -209,7 +215,7 @@ def main() -> int:
             if row["candidate_id"] == candidate_id:
                 own_isin = (row.get("isin") or "").strip().upper()
                 break
-        others = []
+        others: list[tuple[str, date, str]] = []
         if own_isin:
             for row in by_isin.get(own_isin, []):
                 if row["candidate_id"] == candidate_id:
@@ -229,7 +235,7 @@ def main() -> int:
 
         contaminated = [item for item in valid_indexes if window_contains_known(item)]
         ticker = (event.get("historical_tidm") or "").strip().upper()
-        ticker_others = []
+        ticker_others: list[str] = []
         for row in by_ticker.get(ticker, []):
             if row["candidate_id"] == candidate_id:
                 continue
@@ -288,8 +294,8 @@ def main() -> int:
             "volume_window_count_separation_90": volume_sep[90],
             "nearest_possible_anchor": nearest.isoformat() if nearest else "",
             "furthest_possible_anchor": furthest.isoformat() if furthest else "",
-            "nearest_anchor_sessions_before_day0": (day0_index - max(valid_indexes)) if valid_indexes else "",
-            "furthest_anchor_sessions_before_day0": (day0_index - min(valid_indexes)) if valid_indexes else "",
+            "nearest_anchor_sessions_before_day0": (cast(int, day0_index) - max(valid_indexes)) if valid_indexes else "",
+            "furthest_anchor_sessions_before_day0": (cast(int, day0_index) - min(valid_indexes)) if valid_indexes else "",
             "known_takeover_overlap": overlap,
             "other_known_episode_ids": " ".join(item[0] for item in others),
             "other_known_day0_dates": " ".join(item[1].isoformat() for item in others),
@@ -305,7 +311,7 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows_out)
 
-    any_window = sum(row["potential_control_window_count"] > 0 for row in rows_out)
+    any_window = sum(cast(int, row["potential_control_window_count"]) > 0 for row in rows_out)
     print(f"events {len(rows_out)}")
     print(f"any_technical_window {any_window}")
     print(f"none {len(rows_out) - any_window}")
